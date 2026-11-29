@@ -40,8 +40,11 @@ def main():
             page.goto(BASE + "/")
             banner = page.locator("#gfConsentBanner")
             banner.wait_for(state="visible")
-            # Finestra centrale e bloccante: Esc non la chiude.
+            # Finestra in fondo allo schermo e bloccante: Esc non la chiude; il titolo della pagina resta visibile sopra.
             assert page.evaluate("document.getElementById('gfConsentBanner').matches(':modal')")
+            box = banner.bounding_box()
+            assert abs(box["y"] + box["height"] - 900) <= 1 and box["width"] >= width - 1, box
+            assert page.evaluate("getComputedStyle(document.getElementById('gfConsentBanner'), '::backdrop').backgroundColor") in ("rgba(0, 0, 0, 0)", "transparent")
             page.keyboard.press("Escape"); page.keyboard.press("Escape")
             page.wait_for_timeout(200)
             assert page.evaluate("document.getElementById('gfConsentBanner').open"), "chiusa senza scelta"
@@ -77,7 +80,7 @@ def main():
             page.wait_for_function("!location.search.includes('registrazione')", timeout=4000)
             context.close()
         browser.close()
-    print("PASS: consenso cookie a 390/1440 — finestra centrale bloccante, Rifiuta senza pixel, Accetta con pixel, area riservata senza banner")
+    print("PASS: consenso cookie a 390/1440 — finestra in fondo bloccante, Rifiuta senza pixel, Accetta con pixel, area riservata senza banner")
 
 
 if __name__ == "__main__":

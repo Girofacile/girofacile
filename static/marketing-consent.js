@@ -1,7 +1,8 @@
-/* Consenso ai cookie di marketing e pixel di Meta (23/11/2026, finestra centrale 26/11/2026).
+/* Consenso ai cookie di marketing e pixel di Meta (23/11/2026, finestra in fondo allo schermo 29/11/2026).
  *
  * Il pixel parte SOLO dopo «Accetta». Nessuna scelta salvata: sulle pagine pubbliche compare una
- * finestra al centro dello schermo che blocca la pagina finché non si sceglie «Accetta» o «Rifiuta»
+ * finestra grande in fondo allo schermo (la pagina sopra resta visibile: titolo e offerta si leggono)
+ * che blocca la pagina finché non si sceglie «Accetta» o «Rifiuta»
  * (niente X, Esc non la chiude). «Rifiuta» resta sempre disponibile e il sito funziona lo stesso.
  * Con data-gf-consent="passive" sullo <script> (pagina di accesso/area riservata) la finestra non compare
  * e non si registra la visita, tranne l'arrivo dopo l'iscrizione (/dashboard?registrazione=ok):
@@ -52,17 +53,15 @@
     const box = document.createElement('dialog');
     box.id = 'gfConsentBanner';
     box.className = 'gf-modal';
+    box.dataset.position = 'bottom';
     box.setAttribute('aria-labelledby', 'gfConsentTitle');
     box.setAttribute('aria-describedby', 'gfConsentText');
-    box.innerHTML = '<header class="gf-modal__header"><div><h2 class="gf-modal__title" id="gfConsentTitle">Cookie per la pubblicità</h2>'
-      + '<p class="gf-muted">Scegli per continuare sul sito</p></div></header>'
-      + '<div class="gf-modal__body gf-stack" id="gfConsentText">'
-      + '<p class="gf-text">Con il tuo consenso usiamo il pixel di Meta per misurare le visite e capire quali campagne pubblicitarie '
-      + 'portano nuovi clienti su GiroFacile.</p>'
-      + '<p class="gf-text">Se rifiuti il sito funziona lo stesso. Puoi cambiare idea quando vuoi da «Preferenze cookie» in fondo alla pagina. '
-      + '<a href="/cookie-policy">Cookie Policy</a></p></div>'
-      + '<footer class="gf-modal__footer"><button type="button" class="gf-button" data-variant="secondary" data-consent="rejected">Rifiuta</button>'
-      + '<button type="button" class="gf-button" data-variant="primary" data-consent="accepted">Accetta</button></footer>';
+    box.innerHTML = '<div class="gf-cookie"><span class="gf-cookie__icon" aria-hidden="true">🍪</span>'
+      + '<h2 class="gf-modal__title" id="gfConsentTitle">Usiamo i cookie</h2>'
+      + '<p class="gf-text gf-muted gf-cookie__text" id="gfConsentText">Ci aiutano a migliorare il sito e a misurare le nostre pubblicità. '
+      + 'Se rifiuti, il sito funziona lo stesso. <a href="/cookie-policy">Cookie Policy</a></p>'
+      + '<div class="gf-cookie__actions"><button type="button" class="gf-button" data-variant="secondary" data-consent="rejected">Rifiuta</button>'
+      + '<button type="button" class="gf-button" data-variant="primary" data-consent="accepted">Accetta</button></div></div>';
     box.addEventListener('click', event => {
       const button = event.target.closest('[data-consent]');
       if(button) choose(button.dataset.consent);
