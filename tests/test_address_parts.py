@@ -72,4 +72,8 @@ def test_forms_use_separate_address_fields():
     customers_js = Path("static/dashboard/js/customers.js").read_text(encoding="utf-8")
     assert "field('cxStreet','Via'" in customers_js and "field('cxCap','CAP'" in customers_js
     index = Path("static/dashboard/index.html").read_text(encoding="utf-8")
-    assert 'id="cVia"' in index and 'id="cCap"' in index and 'placeholder="Via, numero civico, città"' not in index
+    # Solo la scheda cliente: la sede operativa della registrazione è volutamente una riga unica con i suggerimenti.
+    start = index.index("<!-- Scheda cliente unica")
+    customer_form = index[start:index.index("<!-- «Elimina»", start)]
+    assert 'id="cVia"' in customer_form and 'id="cCap"' in customer_form
+    assert 'placeholder="Via, numero civico, città"' not in customer_form

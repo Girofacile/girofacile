@@ -225,14 +225,14 @@ def create_checkout_session(payload: dict, db: Session = Depends(get_db), user: 
 
 @router.post("/cancel-checkout")
 def cancel_checkout(db: Session = Depends(get_db), user: User = Depends(current_user)):
-    from ..services.billing import stripe_client, assert_test, lock_user, checkout, has_current_subscription, discard_pending_change
+    from ..services.billing import stripe_client, assert_test, lock_user, close_open_checkouts, has_current_subscription, discard_pending_change
     stripe = stripe_client(user)
     user = lock_user(db, user)
-    if user.billing_checkout_id and user.billing_checkout_id.startswith("pending_") and user.billing_checkout_expires and user.billing_checkout_expires > utc_now():
-        # Recover an API response lost after creation before cancelling the session.
-        checkout(db, user, user.billing_checkout_plan)
-        user = lock_user(db, user)
-    if user.billing_checkout_id and not user.billing_checkout_id.startswith("pending_"):
+    if user.billing_checkout_id and user.billing_checkout_id.startswith("pending_") and user.stripe_customer_id:
+        # Creazione interrotta: la sessione forse creata non è salvata, si chiudono quelle aperte su Stripe
+        # invece di ricrearla (con una scadenza ormai troppo vicina Stripe la rifiuterebbe).
+        close_open_checkouts(stripe, user)
+    elif user.billing_checkout_id and not user.billing_checkout_id.startswith("pending_"):
         session = assert_test(stripe.checkout.Session.retrieve(user.billing_checkout_id))
         if session.get("status") == "open":
             stripe.checkout.Session.expire(session["id"])

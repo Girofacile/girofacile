@@ -222,6 +222,11 @@ def admin_delete_user(user_id: int, db: Session = Depends(get_db), superadmin: d
     if user.stripe_subscription_id and user.plan_status not in ("cancelled", "expired"):
         raise HTTPException(409, "L'azienda ha un abbonamento Stripe ancora attivo: annullalo prima di eliminarla, "
                                  "altrimenti i pagamenti continuerebbero")
+    if user.stripe_customer_id:
+        # Prima di eliminare si verifica Stripe e si chiudono i pagamenti ancora aperti: dopo la cancellazione
+        # un checkout pagato non troverebbe più l'azienda e il cliente pagherebbe senza accesso.
+        from ..services.billing import release_for_manual_plan
+        release_for_manual_plan(user, "prima di eliminare l'azienda")
     delete_company_orders(db, user.id)
     _activity(db, superadmin.get("username"), "company_deleted", f"Eliminata azienda {user.id} con tutti i dati", "warning")
     db.delete(user)

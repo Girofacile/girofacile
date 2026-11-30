@@ -31,6 +31,8 @@ def billing_source():
 # Un checkout non pagato scade da solo: Stripe non accetta meno di 30 minuti, si usa il minimo
 # (31 per il margine tra il calcolo qui e la creazione su Stripe).
 CHECKOUT_MINUTES = 31
+# Stripe rifiuta una scadenza a meno di 30 minuti: sotto questa soglia la chiave salvata non si riusa.
+CHECKOUT_MIN_SECONDS = 30 * 60 + 30
 
 
 def checkout_open(user):
@@ -288,6 +290,17 @@ def checkout(db, user, plan):
             raise HTTPException(409, "Checkout già aperto per un altro piano. Annullalo prima di cambiare")
         if session.get("status") == "complete":
             raise HTTPException(409, "Checkout completato: aggiorna lo stato prima di un nuovo acquisto")
+    # Creazione interrotta prima della risposta di Stripe: la scadenza salvata è ormai troppo vicina
+    # (Stripe vuole almeno 30 minuti). Si recupera la sessione eventualmente creata, altrimenti si riparte.
+    if (user.billing_checkout_id or "").startswith("pending_") and user.billing_checkout_expires \
+            and utc_now() < user.billing_checkout_expires < utc_now() + timedelta(seconds=CHECKOUT_MIN_SECONDS):
+        found = close_open_checkouts(stripe, user, keep_plan=plan)
+        if found:
+            user.billing_checkout_id, user.billing_checkout_url = found["id"], found["url"]
+            user.billing_checkout_expires, user.billing_checkout_plan = utc(found["expires_at"]), plan
+            db.commit()
+            return {"checkout_url": found["url"], "mode": config.BILLING_MODE}
+        user.billing_checkout_expires = None
     # Persist operation key before HTTP: retry after a crash cannot create two sessions.
     if not user.billing_checkout_expires or user.billing_checkout_expires <= utc_now():
         user.billing_checkout_id = "pending_" + uuid4().hex
@@ -318,8 +331,32 @@ def checkout(db, user, plan):
     return {"checkout_url": session["url"], "mode": config.BILLING_MODE}
 
 
-def release_for_manual_plan(user):
-    """Prima di scollegare Stripe (accesso gratuito o piano manuale) nessuna pagina di pagamento resta valida.
+def close_open_checkouts(stripe, user, keep_plan=None):
+    """Chiude le pagine di pagamento aperte di questa azienda su Stripe.
+
+    Con keep_plan restituisce, senza chiuderla, una sessione ancora valida per quel piano (la risposta
+    persa di una creazione interrotta). Se una sessione non si chiude perché è appena stata pagata, si ferma.
+    """
+    kept = None
+    for session in stripe.checkout.Session.list(customer=user.stripe_customer_id, status="open", limit=100).auto_paging_iter():
+        session = assert_test(session)
+        meta = session.get("metadata") or {}
+        if meta.get("user_id") not in (None, str(user.id)):
+            continue
+        if (keep_plan and kept is None and meta.get("plan") == keep_plan
+                and utc(session["expires_at"]) > utc_now() + timedelta(minutes=5)):
+            kept = session
+            continue
+        try:
+            stripe.checkout.Session.expire(session["id"])
+        except Exception:
+            raise HTTPException(409, "Un pagamento Stripe di questa azienda è appena stato completato: aggiorna lo stato e riprova")
+    return kept
+
+
+def release_for_manual_plan(user, purpose="prima dell'accesso gratuito"):
+    """Prima di scollegare Stripe (accesso gratuito, piano manuale o eliminazione dell'azienda)
+    nessuna pagina di pagamento resta valida.
 
     Chiude i checkout ancora aperti del cliente e rifiuta se su Stripe c'è un abbonamento che
     incasserebbe ancora o una fattura ancora pagabile: dopo lo scollegamento GiroFacile ne ignorerebbe gli eventi.
@@ -337,14 +374,9 @@ def release_for_manual_plan(user):
         for invoice in stripe.Invoice.list(customer=user.stripe_customer_id, status=status, limit=100).auto_paging_iter():
             invoice = assert_test(invoice)
             raise HTTPException(409, f"Fattura Stripe {invoice.get('number') or invoice['id']} ancora da pagare: "
-                                     "annullala o incassala su Stripe prima dell'accesso gratuito")
+                                     f"annullala o incassala su Stripe {purpose}")
     # Solo dopo i controlli: si chiudono le pagine di checkout ancora aperte.
-    for session in stripe.checkout.Session.list(customer=user.stripe_customer_id, status="open", limit=100).auto_paging_iter():
-        session = assert_test(session)
-        try:
-            stripe.checkout.Session.expire(session["id"])
-        except Exception:
-            raise HTTPException(409, "Un pagamento Stripe di questa azienda è appena stato completato: aggiorna lo stato e riprova")
+    close_open_checkouts(stripe, user)
 
 
 def downgrade_excess(db, user, plan):
