@@ -43,23 +43,4 @@
       sync();
     });
   });
-
-  /* Barra d'acquisto: piano consigliato dal catalogo, compare dopo la prima schermata. */
-  const bar = document.querySelector('[data-buybar]');
-  if (bar){
-    const plans = window.GF_PLANS || {};
-    const key = plans.business ? 'business' : Object.keys(plans)[0];
-    const plan = plans[key];
-    if (plan){
-      bar.querySelector('[data-buy-name]').textContent = `${plan.name} · € ${plan.price_eur}/mese`;
-      bar.querySelector('[data-buy-link]').href = '/login?plan=' + encodeURIComponent(key);
-      const days = typeof window.publicTrialDays === 'function' ? window.publicTrialDays() : null;
-      if (days > 0){
-        bar.querySelector('[data-buy-link]').textContent = 'Prova gratis';
-        bar.querySelector('[data-buy-note]').textContent = `${days} giorni gratis · nessuna carta`;
-      }
-    }
-    const toggle = () => bar.classList.toggle('is-visible', scrollY > innerHeight * .7);
-    addEventListener('scroll', toggle, {passive: true}); toggle();
-  }
 })();
