@@ -56,7 +56,7 @@
     box.dataset.position = 'bottom';
     box.setAttribute('aria-labelledby', 'gfConsentTitle');
     box.setAttribute('aria-describedby', 'gfConsentText');
-    box.innerHTML = '<div class="gf-cookie"><span class="gf-cookie__icon" aria-hidden="true">🍪</span>'
+    box.innerHTML = '<div class="gf-cookie"><img class="gf-cookie__icon" src="/static/cookie.svg" width="48" height="48" alt="">'
       + '<h2 class="gf-modal__title" id="gfConsentTitle">Usiamo i cookie</h2>'
       + '<p class="gf-text gf-muted gf-cookie__text" id="gfConsentText">Ci aiutano a migliorare il sito e a misurare le nostre pubblicità. '
       + 'Se rifiuti, il sito funziona lo stesso. <a href="/cookie-policy">Cookie Policy</a></p>'

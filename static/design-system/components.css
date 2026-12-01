@@ -770,7 +770,7 @@ body[data-gf-surface] dialog.gf-modal[data-position="bottom"]{margin:auto 0 0}
 body[data-gf-surface] dialog.gf-modal[data-position="bottom"]::backdrop{background:transparent}
 /* Contenuto del consenso cookie: icona, titolo, testo breve e due scelte grandi uguali. */
 body[data-gf-surface] .gf-cookie{display:grid;justify-items:center;gap:var(--gf-space-3);width:min(var(--gf-dialog-width),100%);margin-inline:auto;padding:var(--gf-space-6) var(--gf-space-5) calc(var(--gf-space-8) + env(safe-area-inset-bottom));text-align:center}
-body[data-gf-surface] .gf-cookie__icon{font-size:var(--gf-font-3xl);line-height:1}
+body[data-gf-surface] .gf-cookie__icon{display:block;width:var(--gf-space-12);height:var(--gf-space-12)}
 body[data-gf-surface] .gf-cookie__text{margin:0}
 body[data-gf-surface] .gf-cookie__actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--gf-space-3);width:100%;margin-top:var(--gf-space-2)}
 body[data-gf-surface] .gf-cookie__actions .gf-button{width:100%;justify-content:center}
