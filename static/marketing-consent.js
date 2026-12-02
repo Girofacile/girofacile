@@ -1,6 +1,7 @@
-/* Consenso ai cookie di marketing e pixel di Meta (23/11/2026, finestra in fondo allo schermo 29/11/2026).
+/* Consenso ai cookie di marketing, pixel di Meta e tag di Google Ads (23/11/2026, finestra in fondo allo schermo
+ * 29/11/2026, Google Ads 02/12/2026).
  *
- * Il pixel parte SOLO dopo «Accetta». Nessuna scelta salvata: sulle pagine pubbliche compare una
+ * Il pixel e il tag di Google Ads partono SOLO dopo «Accetta». Nessuna scelta salvata: sulle pagine pubbliche compare una
  * finestra grande in fondo allo schermo (la pagina sopra resta visibile: titolo e offerta si leggono)
  * che blocca la pagina finché non si sceglie «Accetta» o «Rifiuta»
  * (niente X, Esc non la chiude). «Rifiuta» resta sempre disponibile e il sito funziona lo stesso.
@@ -11,10 +12,16 @@
 (function(){
   'use strict';
   const PIXEL_ID = '1444449421091767';
+  const GOOGLE_ADS_ID = 'AW-18607070271';
+  // Etichetta della conversione «Registrazioni» (Google Ads → Obiettivi → Conversioni → Registrazioni →
+  // Configura il tag → snippet evento, la parte dopo «AW-18607070271/»). Vuota: nessun evento di conversione,
+  // resta comunque la visita a /dashboard?registrazione=ok, utilizzabile come conversione basata sull'URL.
+  const GOOGLE_SIGNUP_LABEL = '';
   const KEY = 'gf_cookie_consent';
   const script = document.currentScript;
   const passive = script?.dataset.gfConsent === 'passive';
   let loaded = null;
+  let googleLoaded = null;
 
   function read(){ try { return localStorage.getItem(KEY); } catch(_e) { return null; } }
   function write(value){ try { localStorage.setItem(KEY, value); } catch(_e) {} }
@@ -34,6 +41,25 @@
     return loaded;
   }
 
+  // Codice ufficiale di Google (gtag.js), caricato solo dopo il consenso: per questo i consensi pubblicitari
+  // partono già concessi. Google Analytics non è usato, quindi analytics_storage resta negato.
+  function loadGoogle(){
+    if(googleLoaded) return googleLoaded;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function(){ window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'denied'});
+    window.gtag('js', new Date());
+    window.gtag('config', GOOGLE_ADS_ID);
+    googleLoaded = new Promise(resolve => {
+      const tag = document.createElement('script');
+      tag.async = true;
+      tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + GOOGLE_ADS_ID;
+      tag.onload = resolve; tag.onerror = resolve;
+      document.head.appendChild(tag);
+    });
+    return googleLoaded;
+  }
+
   const SIGNUP_PARAM = 'registrazione';
 
   function closeBanner(){
@@ -46,7 +72,7 @@
   function choose(value){
     write(value);
     closeBanner();
-    if(value === 'accepted'){ loadPixel(); window.fbq('track', 'PageView'); }
+    if(value === 'accepted'){ loadPixel(); window.fbq('track', 'PageView'); loadGoogle(); }
   }
   function showBanner(){
     if(document.getElementById('gfConsentBanner')) return;
@@ -75,7 +101,7 @@
     box.showModal();
   }
 
-  // Arrivo dopo l'iscrizione: la visita a /dashboard?registrazione=ok va a Meta (solo con il consenso),
+  // Arrivo dopo l'iscrizione: la visita a /dashboard?registrazione=ok va a Meta e a Google Ads (solo con il consenso),
   // poi il tag sparisce dall'indirizzo, così un ricaricamento non conta una seconda iscrizione.
   function signupLanding(){
     const params = new URLSearchParams(location.search);
@@ -86,7 +112,9 @@
       history.replaceState(history.state, '', url.pathname + url.search + url.hash);
     };
     if(read() === 'accepted'){
-      loadPixel().then(() => setTimeout(clean, 1500));
+      const google = loadGoogle();
+      if(GOOGLE_SIGNUP_LABEL) window.gtag('event', 'conversion', {send_to: GOOGLE_ADS_ID + '/' + GOOGLE_SIGNUP_LABEL});
+      Promise.all([loadPixel(), google]).then(() => setTimeout(clean, 1500));
       window.fbq('track', 'PageView');
     } else clean();
     return true;
@@ -107,7 +135,7 @@
   function start(){
     const choice = read();
     if(passive){ signupLanding(); return; }
-    if(choice === 'accepted'){ loadPixel(); window.fbq('track', 'PageView'); }
+    if(choice === 'accepted'){ loadPixel(); window.fbq('track', 'PageView'); loadGoogle(); }
     else if(!choice) showBanner();
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

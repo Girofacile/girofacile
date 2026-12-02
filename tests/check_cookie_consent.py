@@ -1,4 +1,4 @@
-"""Consenso cookie e pixel di Meta: il pixel parte solo dopo «Accetta».
+"""Consenso cookie, pixel di Meta e tag di Google Ads: partono solo dopo «Accetta».
 
 Pagine servite dai file del progetto (nessun server): la landing mostra il banner, «Rifiuta» non
 carica nulla da Meta, «Accetta» carica il pixel e registra la visita; l'area riservata non mostra
@@ -16,7 +16,7 @@ OUTPUT = ROOT / "test-results" / "cookie-consent"
 
 def serve(route):
     url = route.request.url
-    if "facebook" in url:
+    if "facebook" in url or "googletagmanager" in url:
         return route.fulfill(status=200, content_type="application/javascript", body="")
     path = url.removeprefix(BASE).split("?")[0].split("#")[0]
     if path in ("", "/"):
@@ -35,7 +35,7 @@ def main():
             context = browser.new_context(viewport={"width": width, "height": 900})
             context.route("**/*", serve)
             meta = []
-            context.on("request", lambda r: meta.append(r.url) if "facebook" in r.url else None)
+            context.on("request", lambda r: meta.append(r.url) if "facebook" in r.url or "googletagmanager" in r.url else None)
             page = context.new_page()
             page.goto(BASE + "/")
             banner = page.locator("#gfConsentBanner")
@@ -63,6 +63,9 @@ def main():
             page.wait_for_timeout(300)
             assert any("fbevents.js" in url for url in meta)
             assert page.evaluate("typeof window.fbq") == "function"
+            # Google Ads: caricato solo dopo Accetta, con l'ID dell'account.
+            assert any("gtag/js?id=AW-18607070271" in url for url in meta), meta
+            assert page.evaluate("dataLayer.some(c => c[0] === 'config' && c[1] === 'AW-18607070271')")
             # Area riservata: nessun banner né visita; l'evento di registrazione parte (consenso già dato).
             meta.clear()
             page.goto(BASE + "/static/dashboard/index.html")
@@ -77,10 +80,11 @@ def main():
             page.wait_for_timeout(300)
             assert any("fbevents.js" in url for url in meta)
             assert page.evaluate("fbq.queue.some(c => c[0] === 'track' && c[1] === 'PageView')")
+            assert any("gtag/js?id=AW-18607070271" in url for url in meta), meta
             page.wait_for_function("!location.search.includes('registrazione')", timeout=4000)
             context.close()
         browser.close()
-    print("PASS: consenso cookie a 390/1440 — finestra in fondo bloccante, Rifiuta senza pixel, Accetta con pixel, area riservata senza banner")
+    print("PASS: consenso cookie a 390/1440 — finestra in fondo bloccante, Rifiuta senza pixel, Accetta con pixel e Google Ads, area riservata senza banner")
 
 
 if __name__ == "__main__":

@@ -5,6 +5,10 @@ Da qui in avanti le modifiche si annotano in questo file, la più recente in alt
 
 ## Verso la V1
 
+- Google Ads: il tag `AW-18607070271` parte, come il pixel di Meta, solo dopo «Accetta» nella finestra dei cookie.
+  Dopo l'iscrizione la visita a `/dashboard?registrazione=ok` arriva anche a Google Ads (conversione basata
+  sull'URL); se si inserisce l'etichetta della conversione in `GOOGLE_SIGNUP_LABEL` (marketing-consent.js) parte
+  anche l'evento di conversione «Registrazioni».
 - Consenso cookie: la scelta sul pixel di Meta compare in una finestra al centro dello schermo che blocca la pagina
   finché non si sceglie «Accetta» o «Rifiuta» (niente X, Esc non la chiude); «Rifiuta» resta sempre disponibile.
 - Iscrizione: dopo «Crea account gratuito» si arriva su `/dashboard?registrazione=ok`. Per chi ha accettato i cookie
