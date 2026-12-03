@@ -66,6 +66,7 @@ def main():
             # Google Ads: caricato solo dopo Accetta, con l'ID dell'account.
             assert any("gtag/js?id=AW-18607070271" in url for url in meta), meta
             assert page.evaluate("dataLayer.some(c => c[0] === 'config' && c[1] === 'AW-18607070271')")
+            assert not page.evaluate("dataLayer.some(c => c[0] === 'event' && c[1] === 'conversion')"), "conversione sulla landing"
             # Area riservata: nessun banner né visita; l'evento di registrazione parte (consenso già dato).
             meta.clear()
             page.goto(BASE + "/static/dashboard/index.html")
@@ -81,6 +82,8 @@ def main():
             assert any("fbevents.js" in url for url in meta)
             assert page.evaluate("fbq.queue.some(c => c[0] === 'track' && c[1] === 'PageView')")
             assert any("gtag/js?id=AW-18607070271" in url for url in meta), meta
+            # Conversione «Registrazione» di Google Ads: una sola, con l'etichetta dell'account.
+            assert page.evaluate("dataLayer.some(c => c[0] === 'event' && c[1] === 'conversion' && c[2].send_to === 'AW-18607070271/d133CLD5lMMdEL-4xahF' && c[2].value === 1 && c[2].currency === 'EUR')"), "conversione Google Ads mancante"
             page.wait_for_function("!location.search.includes('registrazione')", timeout=4000)
             context.close()
         browser.close()

@@ -13,10 +13,9 @@
   'use strict';
   const PIXEL_ID = '1444449421091767';
   const GOOGLE_ADS_ID = 'AW-18607070271';
-  // Etichetta della conversione «Registrazioni» (Google Ads → Obiettivi → Conversioni → Registrazioni →
-  // Configura il tag → snippet evento, la parte dopo «AW-18607070271/»). Vuota: nessun evento di conversione,
-  // resta comunque la visita a /dashboard?registrazione=ok, utilizzabile come conversione basata sull'URL.
-  const GOOGLE_SIGNUP_LABEL = '';
+  // Etichetta della conversione «Registrazione» (Google Ads → Obiettivi → Conversioni → Registrazione →
+  // Origini dei dati → Gestisci → snippet evento, la parte dopo «AW-18607070271/»). Inserita il 03/12/2026.
+  const GOOGLE_SIGNUP_LABEL = 'd133CLD5lMMdEL-4xahF';
   const KEY = 'gf_cookie_consent';
   const script = document.currentScript;
   const passive = script?.dataset.gfConsent === 'passive';
@@ -113,7 +112,7 @@
     };
     if(read() === 'accepted'){
       const google = loadGoogle();
-      if(GOOGLE_SIGNUP_LABEL) window.gtag('event', 'conversion', {send_to: GOOGLE_ADS_ID + '/' + GOOGLE_SIGNUP_LABEL});
+      if(GOOGLE_SIGNUP_LABEL) window.gtag('event', 'conversion', {send_to: GOOGLE_ADS_ID + '/' + GOOGLE_SIGNUP_LABEL, value: 1.0, currency: 'EUR'});
       Promise.all([loadPixel(), google]).then(() => setTimeout(clean, 1500));
       window.fbq('track', 'PageView');
     } else clean();
