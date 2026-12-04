@@ -124,6 +124,14 @@
     }
 
     input.addEventListener("input",refresh);
+    // revealOnFocus: i requisiti compaiono solo quando si seleziona il campo o c'è già del testo (04/12/2026).
+    if(options.revealOnFocus){
+      const reveal=function(){ target.hidden = !input.value && document.activeElement !== input; };
+      input.addEventListener("focus",reveal);
+      input.addEventListener("blur",reveal);
+      input.addEventListener("input",reveal);
+      reveal();
+    }
     if(confirmInput) confirmInput.addEventListener("input",refresh);
     (options.watchIds || []).forEach(function(id){
       const el=document.getElementById(id);

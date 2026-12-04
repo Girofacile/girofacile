@@ -113,11 +113,9 @@
       <div class="gf-form-grid">
         <label class="gf-field" for="signupCompany"><span class="gf-field__label">Nome azienda / insegna<span class="gf-field__required" aria-hidden="true"> *</span></span><input class="gf-input" id="signupCompany" required placeholder="Es. Trasporti Rossi S.r.l." autocomplete="organization"></label>
         <label class="gf-field" for="signupUser"><span class="gf-field__label">Nome utente<span class="gf-field__required" aria-hidden="true"> *</span></span><input class="gf-input" id="signupUser" required placeholder="Scegli un nome utente" autocomplete="username"></label>
-        <label class="gf-field" for="signupEmail"><span class="gf-field__label">Email account<span class="gf-field__required" aria-hidden="true"> *</span></span><input class="gf-input" id="signupEmail" required type="email" placeholder="La tua email aziendale" autocomplete="email"></label>
-        <div class="gf-field"><label class="gf-field__label" for="signupPass">Password<span class="gf-field__required" aria-hidden="true"> *</span></label><input class="gf-input" id="signupPass" required type="password" placeholder="Almeno 8 caratteri, maiuscola e simbolo" autocomplete="new-password"><div id="signupPasswordMeter" class="gf-password-meter" aria-live="polite"></div></div>
+        <label class="gf-field" data-span="full" for="signupEmail"><span class="gf-field__label">Email account<span class="gf-field__required" aria-hidden="true"> *</span></span><input class="gf-input" id="signupEmail" required type="email" placeholder="La tua email aziendale" autocomplete="email"></label>
+        <div class="gf-field" data-span="full"><label class="gf-field__label" for="signupPass">Password<span class="gf-field__required" aria-hidden="true"> *</span></label><input class="gf-input" id="signupPass" required type="password" placeholder="Almeno 8 caratteri, maiuscola e simbolo" autocomplete="new-password"><div id="signupPasswordMeter" class="gf-password-meter" aria-live="polite"></div></div>
         <div class="gf-field" data-span="full"><label class="gf-field__label" for="signupAddress">Sede operativa<span class="gf-field__required" aria-hidden="true"> *</span></label><input class="gf-input" id="signupAddress" required placeholder="Via, numero civico, città" autocomplete="off" aria-describedby="signupAddressHint"></div>
-        <label class="gf-field" for="signupPhone"><span class="gf-field__label">Telefono referente</span><input class="gf-input" id="signupPhone" type="tel" placeholder="Es. 333 1234567" autocomplete="tel"></label>
-        <label class="gf-field" for="signupCompanySize"><span class="gf-field__label">Dimensione azienda</span><select class="gf-select" id="signupCompanySize"><option value="">Seleziona</option><option value="1-5">1-5 persone</option><option value="6-15">6-15 persone</option><option value="16-50">16-50 persone</option><option value="51-100">51-100 persone</option><option value="100+">Oltre 100 persone</option></select></label>
       </div>
       <select class="gf-select hidden" id="signupPlanSelect" aria-hidden="true" tabindex="-1" onchange="updateSignupPlanFeatures()"><option value="starter">Starter</option><option value="business" selected>Business</option><option value="pro">Pro</option></select>
 
@@ -1634,14 +1632,14 @@
 <script src="/static/dashboard/js/customers.js?v=gf_fascia_a_capo_20261125"></script>
 <script src="/static/dashboard/js/navigation.js?v=gf_pagina_in_alto_20261125"></script>
 <script src="/static/dashboard/js/history.js?v=gf_costo_pedaggi_20261125"></script>
-<script src="/static/password-strength.js?v=gf_driver_flow_20261020"></script>
+<script src="/static/password-strength.js?v=gf_password_al_focus_20261204"></script>
 <script src="/static/dashboard/js/collaborators.js?v=gf_collaudo_20261110"></script>
 <script src="/static/dashboard/js/orders.js?v=gf_riga_seleziona_20261124"></script>
 <script src="/static/dashboard/js/order-import.js?v=gf_import_tollerante_20261125"></script>
 <script src="/static/dashboard/js/order-sources.js?v=gf_funzione_non_inclusa_20261118"></script>
 <script src="/static/dashboard/js/dashboard-real-map.js?v=gf_priority_hero_20261025"></script>
 <script src="/static/dashboard/js/in-progress-reference.js?v=gf_partenza_deposito_20261124"></script>
-<script src="/static/dashboard/js/core.js?v=gf_iscrizione_rapida_20261128"></script>
+<script src="/static/dashboard/js/core.js?v=gf_iscrizione_corta_20261204"></script>
 <script src="/static/dashboard/js/dashboard-mobile.js?v=gf_dashboard_mobile_20261019"></script>
 <script src="/static/dashboard/js/occasional-stops.js?v=gf_verifica_automatica_20261112"></script>
 <link rel="stylesheet" href="/static/dashboard/css/fleet-review.css?v=gf_suddivisione_20261025">

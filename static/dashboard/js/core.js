@@ -1421,7 +1421,7 @@ function initPasswordStrengthUi(){
   const service=window.GiroFacilePasswordStrength;
   if(!service) return;
   passwordStrengthControllers.signup=service.attach({
-    inputId:"signupPass",meterId:"signupPasswordMeter",context:passwordContextForSignup,
+    inputId:"signupPass",meterId:"signupPasswordMeter",context:passwordContextForSignup,revealOnFocus:true,
     watchIds:["signupCompany","signupUser","signupEmail"]
   });
   passwordStrengthControllers.reset=service.attach({
@@ -1631,13 +1631,11 @@ async function signup(){
       email: val("signupEmail"),
       password: val("signupPass"),
       plan: plan,
-      company_phone: val("signupPhone"),
       company_address: place.street || val("signupAddress"),
       company_city: place.city || "",
       company_zip: place.zip || "",
       company_country: place.country || "Italia",
       company_sector: "distribution",
-      company_size: val("signupCompanySize"),
       // Le funzioni (finestre orarie, firma, foto, ZTL, sponda) non si scelgono più qui:
       // valgono le impostazioni predefinite, modificabili poi dalle Impostazioni.
     })});
