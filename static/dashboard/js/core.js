@@ -1469,9 +1469,11 @@ function signupInvalid(id, message){
   return false;
 }
 // Sede operativa in una riga: suggerimenti Google Places mentre si scrive (/api/signup/address-*).
-// Città, CAP e paese arrivano dall'indirizzo scelto. Se il servizio non risponde si accetta l'indirizzo scritto.
+// Città, CAP e paese arrivano dall'indirizzo scelto. Se il servizio non risponde, o non trova niente
+// per il testo scritto (04/12/2026), si accetta l'indirizzo scritto a mano.
 let signupAddressChoice = null;
 let signupAddressServiceDown = false;
+let signupAddressNoMatch = false;
 function signupAddressSession(){
   const raw = window.crypto?.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
   return raw.replace(/[^A-Za-z0-9]/g, "").slice(0, 36);
@@ -1495,27 +1497,34 @@ function setupSignupAddressAutocomplete(){
   hint.id = "signupAddressHint";
   hint.setAttribute("data-address-hint", "");
   wrap.appendChild(hint);
-  let session = signupAddressSession(), timer = null, asked = 0;
+  // asked: ultima ricerca di suggerimenti; picked: ultima scelta. Una risposta arrivata dopo una modifica
+  // del campo viene ignorata, così non può rimettere un indirizzo vecchio (04/12/2026).
+  let session = signupAddressSession(), timer = null, asked = 0, picked = 0;
   const say = (text, status) => { hint.textContent = text; if(status) hint.dataset.status = status; else delete hint.dataset.status; };
   const close = () => { list.classList.add("hidden"); list.innerHTML = ""; };
   const unavailable = () => { signupAddressServiceDown = true; close(); say("Suggerimenti non disponibili: scrivi via, numero civico, CAP e città.", "warning"); };
   say("Inizia a scrivere e scegli l'indirizzo dai suggerimenti.");
   async function choose(row){
+    const mine = ++picked;
     close();
     input.value = row.label;
+    signupAddressNoMatch = false;
     say("Verifica dell'indirizzo...");
     try{
       const place = await api(`/api/signup/address-details?place_id=${encodeURIComponent(row.place_id)}&session=${session}`);
+      if(mine !== picked) return;
       session = signupAddressSession();
       signupAddressChoice = place;
       input.value = place.address || row.label;
       input.setCustomValidity("");
       if(place.has_street_number) say("Indirizzo verificato", "success");
       else say("Indirizzo verificato. Se puoi, scegli un suggerimento con il numero civico.", "warning");
-    }catch(e){ unavailable(); }
+    }catch(e){ if(mine === picked) unavailable(); }
   }
   input.addEventListener("input", () => {
     signupAddressChoice = null;
+    signupAddressNoMatch = false;
+    picked++;
     clearTimeout(timer);
     if(signupAddressServiceDown) return;
     say("Inizia a scrivere e scegli l'indirizzo dai suggerimenti.");
@@ -1527,7 +1536,12 @@ function setupSignupAddressAutocomplete(){
         const rows = await api(`/api/signup/address-suggestions?q=${encodeURIComponent(q)}&session=${session}`);
         if(mine !== asked) return;
         list.classList.remove("hidden");
-        if(!rows.length){ list.innerHTML = `<p class="gf-muted">Nessun indirizzo trovato: aggiungi la città.</p>`; return; }
+        if(!rows.length){
+          signupAddressNoMatch = true;
+          close();
+          say("Nessun suggerimento trovato: puoi continuare con l'indirizzo scritto, completo di numero civico, CAP e città.", "warning");
+          return;
+        }
         list.innerHTML = rows.map((r, idx) => {
           const rest = r.label.split(", ");
           let main = rest.shift();
@@ -1560,7 +1574,7 @@ function validateSignup(){
   const passwordCheck=passwordSecurityAssessment(val("signupPass"),passwordContextForSignup());
   if(!passwordCheck.acceptable) return signupInvalid("signupPass", passwordCheck.message);
   if(val("signupAddress").length < 5) return signupInvalid("signupAddress", "Inserisci la sede operativa.");
-  if(!signupAddressChoice && !signupAddressServiceDown) return signupInvalid("signupAddress", "Scegli la sede operativa tra i suggerimenti.");
+  if(!signupAddressChoice && !signupAddressServiceDown && !signupAddressNoMatch) return signupInvalid("signupAddress", "Scegli la sede operativa tra i suggerimenti.");
   return true;
 }
 async function requestPasswordReset(){
