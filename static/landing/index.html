@@ -123,8 +123,14 @@
       };
       for (const node of document.querySelectorAll?.('[data-public-trial-copy]') || [])
         node.textContent = copy[node.dataset.publicTrialCopy] || '';
-      for (const node of document.querySelectorAll?.('[data-public-trial-action]') || [])
+      // Con la prova attiva «Prova gratis» apre subito la registrazione con il piano consigliato (04/12/2026);
+      // senza prova il pulsante resta «Scopri il piano» e porta ai prezzi.
+      const signupPlan = window.GF_PLANS?.business ? 'business' : Object.keys(window.GF_PLANS || {})[0];
+      for (const node of document.querySelectorAll?.('[data-public-trial-action]') || []) {
         node.textContent = publicTrialAction();
+        const link = node.closest?.('a');
+        if (link) link.setAttribute('href', enabled && signupPlan ? '/login?plan=' + encodeURIComponent(signupPlan) : '#prezzi');
+      }
       for (const node of document.querySelectorAll?.('[data-public-trial-stat]') || [])
         node.textContent = enabled ? days + ' gg' : '—';
     }
