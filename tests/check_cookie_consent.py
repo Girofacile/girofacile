@@ -93,8 +93,25 @@ def main():
             assert page.evaluate("dataLayer.some(c => c[0] === 'event' && c[1] === 'conversion' && c[2].send_to === 'AW-18607070271/d133CLD5lMMdEL-4xahF' && c[2].value === 1 && c[2].currency === 'EUR')"), "conversione Google Ads mancante"
             page.wait_for_function("!location.search.includes('registrazione')", timeout=4000)
             context.close()
+            # Registrazione aperta senza una scelta (clic su «Prova gratis» senza scorrere la landing):
+            # la finestra compare subito, prima dei campi; con una scelta già salvata non ricompare.
+            context = browser.new_context(viewport={"width": width, "height": 900})
+            context.route("**/*", serve)
+            page = context.new_page()
+            page.goto(BASE + "/static/dashboard/index.html")
+            page.wait_for_timeout(500)
+            assert not page.locator("#gfConsentBanner").count(), "finestra sul login"
+            page.evaluate("toggleSignup(true)")
+            page.locator("#gfConsentBanner").wait_for(state="visible")
+            assert page.evaluate("document.getElementById('gfConsentBanner').matches(':modal')")
+            page.screenshot(path=str(OUTPUT / f"registrazione-{width}.png"))
+            page.locator("#gfConsentBanner").get_by_role("button", name="Accetta").click()
+            page.evaluate("toggleSignup(false); toggleSignup(true)")
+            page.wait_for_timeout(200)
+            assert not page.locator("#gfConsentBanner").count(), "finestra ripetuta dopo la scelta"
+            context.close()
         browser.close()
-    print("PASS: consenso cookie a 390/1440 — finestra in fondo bloccante, Rifiuta senza pixel, Accetta con pixel e Google Ads, area riservata senza banner")
+    print("PASS: consenso cookie a 390/1440 — finestra in fondo bloccante, Rifiuta senza pixel, Accetta con pixel e Google Ads, area riservata senza banner, finestra all'apertura della registrazione")
 
 
 if __name__ == "__main__":

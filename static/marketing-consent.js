@@ -9,6 +9,9 @@
  * Con data-gf-consent="passive" sullo <script> (pagina di accesso/area riservata) la finestra non compare
  * e non si registra la visita, tranne l'arrivo dopo l'iscrizione (/dashboard?registrazione=ok):
  * per chi ha accettato si registra quella visita, usata dalla conversione personalizzata di Meta.
+ * Dal 05/12/2026 la finestra compare anche all'apertura della registrazione, se non c'è ancora una scelta:
+ * chi clicca «Prova gratis» senza scorrere la landing sceglie prima di iscriversi, così l'iscrizione
+ * può essere contata da Google Ads e da Meta.
  */
 (function(){
   'use strict';
@@ -132,12 +135,20 @@
     },
     // «Preferenze cookie» nel piè di pagina: si può cambiare idea in qualsiasi momento.
     openPreferences(){ showBanner(); },
+    // Apertura della registrazione (toggleSignup): senza una scelta salvata compare la finestra dei cookie.
+    askBeforeSignup(){ if(!read()) showBanner(); },
     consent: read
   };
 
   function start(){
     const choice = read();
-    if(passive){ signupLanding(); return; }
+    if(passive){
+      signupLanding();
+      // Registrazione già aperta prima che questo file fosse pronto (ordine di caricamento degli script).
+      const signup = document.getElementById('signupPanel');
+      if(!choice && signup && !signup.classList.contains('hidden')) showBanner();
+      return;
+    }
     if(choice === 'accepted'){ loadPixel(); window.fbq('track', 'PageView'); loadGoogle(); }
     else if(!choice) showOnFirstScroll();
   }

@@ -5,6 +5,9 @@ Da qui in avanti le modifiche si annotano in questo file, la più recente in alt
 
 ## Verso la V1
 
+- Consenso cookie all'iscrizione: se non c'è ancora una scelta, la finestra dei cookie compare appena si apre la
+  registrazione. Prima chi cliccava «Prova gratis» senza scorrere la landing non la vedeva mai e la sua iscrizione
+  non arrivava a Google Ads né a Meta. Con una scelta già salvata non ricompare.
 - Google Ads: il tag `AW-18607070271` parte, come il pixel di Meta, solo dopo «Accetta» nella finestra dei cookie.
   Dopo l'iscrizione la visita a `/dashboard?registrazione=ok` arriva anche a Google Ads (conversione basata
   sull'URL); se si inserisce l'etichetta della conversione in `GOOGLE_SIGNUP_LABEL` (marketing-consent.js) parte

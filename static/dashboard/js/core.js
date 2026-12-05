@@ -1344,6 +1344,8 @@ function toggleSignup(show){
   if(show){
     updateSignupPlanFeatures();
     setupSignupAddressAutocomplete();
+    // Finestra dei cookie prima dell'iscrizione, se non c'è ancora una scelta (vedi marketing-consent.js).
+    window.GFMarketing?.askBeforeSignup?.();
   }
   // Quando apro la registrazione nascondo il recupero password.
   // Quando torno al login, invece, non lo richiudo automaticamente: altrimenti
