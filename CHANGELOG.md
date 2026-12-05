@@ -5,6 +5,8 @@ Da qui in avanti le modifiche si annotano in questo file, la più recente in alt
 
 ## Verso la V1
 
+- Pagina «Chi siamo» (`/chi-siamo`): come è nato GiroFacile, i due valori (italiano, costruito con chi lo usa) e il
+  pulsante di prova. Il link «Chi siamo» nel piè di pagina della landing porta qui invece che alla mail.
 - Consenso cookie all'iscrizione: se non c'è ancora una scelta, la finestra dei cookie compare appena si apre la
   registrazione. Prima chi cliccava «Prova gratis» senza scorrere la landing non la vedeva mai e la sua iscrizione
   non arrivava a Google Ads né a Meta. Con una scelta già salvata non ricompare.

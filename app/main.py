@@ -243,6 +243,11 @@ def reset_password_page(token: str):
 
 
 
+@app.get("/chi-siamo")
+def about_page():
+    return FileResponse(static_dir / "landing" / "chi-siamo.html", headers={"Cache-Control": "no-cache, no-store, must-revalidate"})
+
+
 @app.get("/privacy-policy")
 def privacy_policy_page():
     return FileResponse(static_dir / "legal" / "privacy-policy.html", headers={"Cache-Control": "no-cache, no-store, must-revalidate"})

@@ -23,7 +23,7 @@ from playwright.sync_api import sync_playwright
 WIDTHS = (390, 768, 1024, 1440)
 HTML_PAGES = (
     "admin/index", "admin/login", "mobile/index", "driver/index", "driver/setup",
-    "operator/index", "agent/index", "agent/setup", "tracking/index", "landing/index",
+    "operator/index", "agent/index", "agent/setup", "tracking/index", "landing/index", "landing/chi-siamo",
     "legal/index", "legal/privacy-policy", "legal/cookie-policy", "legal/termini-condizioni",
     "legal/sicurezza", "legal/dpa-responsabile-trattamento", "legal/subprocessors",
 )
