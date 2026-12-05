@@ -2,9 +2,10 @@
  * 29/11/2026, Google Ads 02/12/2026).
  *
  * Il pixel e il tag di Google Ads partono SOLO dopo «Accetta». Nessuna scelta salvata: sulle pagine pubbliche compare una
- * finestra grande in fondo allo schermo (la pagina sopra resta visibile: titolo e offerta si leggono)
- * che blocca la pagina finché non si sceglie «Accetta» o «Rifiuta»
- * (niente X, Esc non la chiude). «Rifiuta» resta sempre disponibile e il sito funziona lo stesso.
+ * finestra in fondo allo schermo (la pagina sopra resta visibile: titolo e offerta si leggono)
+ * che blocca la pagina finché non si sceglie «Accetta» o «Rifiuta» (niente X, Esc non la chiude).
+ * «Rifiuta» resta sempre disponibile e il sito funziona lo stesso. Dal 05/12/2026 la finestra compare al primo
+ * scorrimento della pagina, non all'arrivo: chi arriva vede subito titolo e pulsante principale.
  * Con data-gf-consent="passive" sullo <script> (pagina di accesso/area riservata) la finestra non compare
  * e non si registra la visita, tranne l'arrivo dopo l'iscrizione (/dashboard?registrazione=ok):
  * per chi ha accettato si registra quella visita, usata dalla conversione personalizzata di Meta.
@@ -98,6 +99,9 @@
     });
     document.body.appendChild(box);
     box.showModal();
+    // La selezione va sulla finestra, non sul primo link: niente riquadro blu su «Cookie Policy» all'apertura.
+    box.tabIndex = -1;
+    box.focus({preventScroll: true});
   }
 
   // Arrivo dopo l'iscrizione: la visita a /dashboard?registrazione=ok va a Meta e a Google Ads (solo con il consenso),
@@ -135,7 +139,18 @@
     const choice = read();
     if(passive){ signupLanding(); return; }
     if(choice === 'accepted'){ loadPixel(); window.fbq('track', 'PageView'); loadGoogle(); }
-    else if(!choice) showBanner();
+    else if(!choice) showOnFirstScroll();
+  }
+  // Senza una scelta la finestra compare al primo scorrimento (05/12/2026); subito se la pagina è già scorsa
+  // (ricaricamento a metà pagina, link con #sezione). Prima della scelta nessun tag di marketing parte.
+  function showOnFirstScroll(){
+    if(window.scrollY > 0){ showBanner(); return; }
+    const events = ['scroll', 'wheel', 'touchmove'];
+    const once = () => {
+      events.forEach(name => window.removeEventListener(name, once, {passive: true}));
+      showBanner();
+    };
+    events.forEach(name => window.addEventListener(name, once, {passive: true}));
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

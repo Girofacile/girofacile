@@ -94,7 +94,7 @@ utilizzarlo anche in una conversazione esterna; non invia una richiesta AI.
 
 - `static/design-system/theme.css`: colori e font ufficiali, con precedenza sui
   vecchi stili incorporati nella landing.
-- `static/girofacile-logo.png` (fallback JPEG): logo esistente, proporzioni conservate.
+- `static/girofacile-logo-hd.png` (fallback JPEG): logo in alta risoluzione, proporzioni conservate (il sito usa `girofacile-logo.png`, ridotto a 256 px).
 - `static/landing/index.html`: titoli e funzioni dichiarate del prodotto.
 - `docs/design-system.md`: riferimento documentale per i token.
 

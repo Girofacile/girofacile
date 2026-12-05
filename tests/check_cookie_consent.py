@@ -39,7 +39,14 @@ def main():
             page = context.new_page()
             page.goto(BASE + "/")
             banner = page.locator("#gfConsentBanner")
+            # All'arrivo la pagina è libera: la finestra compare solo al primo scorrimento (05/12/2026).
+            page.wait_for_timeout(500)
+            assert not banner.count(), "finestra prima dello scorrimento"
+            page.mouse.move(width // 2, 300)
+            page.mouse.wheel(0, 300)
             banner.wait_for(state="visible")
+            # La selezione va sulla finestra, non sul link alla Cookie Policy.
+            assert page.evaluate("document.activeElement.id") == "gfConsentBanner"
             # Finestra in fondo allo schermo e bloccante: Esc non la chiude; il titolo della pagina resta visibile sopra.
             assert page.evaluate("document.getElementById('gfConsentBanner').matches(':modal')")
             box = banner.bounding_box()

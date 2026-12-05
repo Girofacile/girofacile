@@ -768,12 +768,24 @@ body[data-gf-surface] .gf-overlay[data-position="bottom"]{place-items:end stretc
 body[data-gf-surface] :is(.gf-overlay[data-position="bottom"] .gf-modal,dialog.gf-modal[data-position="bottom"]){width:100%;max-width:100%;border:0;border-top:var(--gf-border);border-radius:var(--gf-radius-lg) var(--gf-radius-lg) 0 0}
 body[data-gf-surface] dialog.gf-modal[data-position="bottom"]{margin:auto 0 0}
 body[data-gf-surface] dialog.gf-modal[data-position="bottom"]::backdrop{background:transparent}
+/* La finestra riceve la selezione all'apertura: niente contorno sul bordo, restano quelli di link e pulsanti. */
+body[data-gf-surface] dialog.gf-modal[data-position="bottom"]:focus{outline:none}
 /* Contenuto del consenso cookie: icona, titolo, testo breve e due scelte grandi uguali. */
 body[data-gf-surface] .gf-cookie{display:grid;justify-items:center;gap:var(--gf-space-3);width:min(var(--gf-dialog-width),100%);margin-inline:auto;padding:var(--gf-space-6) var(--gf-space-5) calc(var(--gf-space-8) + env(safe-area-inset-bottom));text-align:center}
 body[data-gf-surface] .gf-cookie__icon{display:block;width:var(--gf-space-12);height:var(--gf-space-12)}
 body[data-gf-surface] .gf-cookie__text{margin:0}
 body[data-gf-surface] .gf-cookie__actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--gf-space-3);width:100%;margin-top:var(--gf-space-2)}
 body[data-gf-surface] .gf-cookie__actions .gf-button{width:100%;justify-content:center}
+/* Sul telefono la finestra è una striscia bassa (05/12/2026): icona e titolo in una riga, testo e scelte sotto,
+   così sopra resta visibile il titolo della pagina con il pulsante principale. */
+@media (max-width:640px){
+  body[data-gf-surface] .gf-cookie{grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:var(--gf-space-2) var(--gf-space-3);padding:var(--gf-space-4) var(--gf-space-4) calc(var(--gf-space-4) + env(safe-area-inset-bottom));text-align:left}
+  body[data-gf-surface] .gf-cookie__icon{width:var(--gf-space-8);height:var(--gf-space-8)}
+  body[data-gf-surface] .gf-cookie .gf-modal__title{font-size:var(--gf-font-lg)}
+  body[data-gf-surface] :is(.gf-cookie__text,.gf-cookie__actions){grid-column:1/-1}
+  body[data-gf-surface] .gf-cookie__text{font-size:var(--gf-font-md)}
+  body[data-gf-surface] .gf-cookie__actions{margin-top:0}
+}
 /* Elenco chiave–valore ---------------------------------------------------- */
 body[data-gf-surface] .gf-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--gf-space-4) var(--gf-space-5);margin:0}
 body[data-gf-surface] .gf-details[data-layout="rows"]{grid-template-columns:minmax(0,1fr);gap:0}

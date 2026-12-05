@@ -91,7 +91,7 @@ def brand_profile():
     extracted = project_brief(landing)
     headings = re.findall(r"<h[13]\b[^>]*>(.*?)</h[13]>", landing, re.S)
     facts = [re.sub(r"<[^>]+>", "", h).strip() for h in headings][:12]
-    logo = "static/girofacile-logo.png"
+    logo = "static/girofacile-logo-hd.png"
     if not (ROOT / logo).exists():
         logo = "static/girofacile-logo.jpeg"
     try:
