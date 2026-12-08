@@ -400,6 +400,21 @@ body[data-gf-surface] .gf-stat-strip[data-fit]{display:flex}
 body[data-gf-surface] .gf-stat-strip[data-fit]>.gf-stat-strip__cell{flex:1 1 0;min-width:0}
 body[data-gf-surface] .gf-stat-strip[data-fit]>.gf-stat-strip__cell[data-size="sm"]{flex:.6 1 0}
 @media (max-width:640px){body[data-gf-surface] .gf-stat-strip[data-fit]{display:grid}}
+/* Numeri scorrevoli (approvati l'8 dicembre 2026): con data-scroll, sotto i 640 px le voci restano
+   in una sola riga e si scorrono col dito; se ne vedono due e mezza, così si capisce che continua. */
+@media (max-width:640px){
+  body[data-gf-surface] .gf-stat-strip[data-scroll]{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:40%;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+  body[data-gf-surface] .gf-stat-strip[data-scroll]::-webkit-scrollbar{display:none}
+  body[data-gf-surface] .gf-stat-strip[data-scroll]>.gf-stat-strip__cell{scroll-snap-align:start}
+  body[data-gf-surface] .gf-stat-strip[data-scroll][data-icons="side"]>.gf-stat-strip__cell{grid-template-columns:max-content minmax(0,1fr);row-gap:var(--gf-space-1);align-content:start}
+  body[data-gf-surface] .gf-stat-strip[data-scroll][data-icons="side"] .gf-stat-strip__icon{grid-row:auto;width:var(--gf-space-8);height:var(--gf-space-8)}
+  body[data-gf-surface] .gf-stat-strip[data-scroll][data-icons="side"] .gf-stat-strip__label{grid-column:1/-1;grid-row:2}
+  body[data-gf-surface] .gf-stat-strip[data-scroll][data-icons="side"] .gf-stat-strip__unit{grid-column:1/-1;grid-row:3;margin:0}
+  body[data-gf-surface] .gf-stat-strip[data-scroll][data-icons="side"] .gf-stat-strip__value{margin:0;align-self:center;justify-self:end}
+}
+@supports not selector(::-webkit-scrollbar){
+  @media (max-width:640px){body[data-gf-surface] .gf-stat-strip[data-scroll]{scrollbar-width:none}}
+}
 body[data-gf-surface] .gf-stat-strip[data-icons="side"] .gf-stat-strip__value[data-kind="text"],
 body[data-gf-surface] .gf-stat-strip[data-icons="side"] .gf-stat-strip__value[data-kind="text"]+.gf-stat-strip__unit{grid-column:2/-1}
 /* Voce con dettaglio (approvata il 25 novembre 2026): .gf-stat-strip__aside è la scritta piccola accanto
@@ -696,6 +711,26 @@ body[data-gf-surface] .gf-bottom-nav__item[data-primary]{
   background:var(--gf-color-primary);color:var(--gf-color-on-primary);box-shadow:var(--gf-shadow-md);
 }
 body[data-gf-surface] .gf-bottom-nav__item[data-primary] span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Barra a voci uguali (approvata l'8 dicembre 2026, nuova dashboard su telefono): data-layout="even",
+   cinque voci della stessa larghezza (Dashboard e i gruppi del menu), senza pulsante centrale.
+   Una voce che apre un pannello dal basso ha aria-haspopup="dialog" e aria-expanded. */
+body[data-gf-surface] .gf-bottom-nav[data-layout="even"]{grid-template-columns:repeat(5,minmax(0,1fr))}
+body[data-gf-surface] .gf-bottom-nav__item[aria-expanded="true"]{background:var(--gf-color-surface-subtle);color:var(--gf-color-text)}
+/* Pannello dal basso (approvato l'8 dicembre 2026): .gf-overlay[data-position="bottom"] con .gf-modal[data-sheet].
+   Maniglia in alto (.gf-modal__handle), altezza massima di quattro quinti dello schermo, spazio per la
+   barra di sistema del telefono; dentro, le voci sono .gf-list-item. */
+body[data-gf-surface] .gf-modal[data-sheet]{max-height:calc(var(--gf-viewport-height) * .8)}
+body[data-gf-surface] .gf-modal[data-sheet] .gf-modal__body{padding:var(--gf-space-2) var(--gf-space-3) calc(var(--gf-space-4) + env(safe-area-inset-bottom,0px))}
+body[data-gf-surface] .gf-modal__handle{width:var(--gf-space-10);height:var(--gf-space-1);margin:var(--gf-space-2) auto 0;flex:none;border-radius:var(--gf-radius-pill);background:var(--gf-color-border)}
+body[data-gf-surface] .gf-modal[data-sheet] .gf-list-item{border-radius:var(--gf-radius-md);padding:var(--gf-space-3)}
+body[data-gf-surface] .gf-modal[data-sheet] button.gf-list-item+button.gf-list-item{border-top:0}
+/* Voci a riquadri: due colonne anche sul telefono, riquadri compatti. */
+body[data-gf-surface] .gf-modal[data-sheet] .gf-grid[data-cols="2"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gf-space-2)}
+body[data-gf-surface] .gf-modal[data-sheet] .gf-grid>button.gf-card{padding:var(--gf-space-3);text-align:left;color:inherit;font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){
+  body[data-gf-surface] .gf-overlay[data-position="bottom"]:not([data-embedded]) .gf-modal[data-sheet]{animation:gf-sheet-in var(--gf-motion-duration) ease-out}
+}
+@keyframes gf-sheet-in{from{transform:translateY(100%)}to{transform:none}}
 /* Intestazione: indietro, azioni della pagina, barra "modifiche non salvate" */
 body[data-gf-surface] .gf-header__back{flex:none}
 body[data-gf-surface] .gf-savebar{
