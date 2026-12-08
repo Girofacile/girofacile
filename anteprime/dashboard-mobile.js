@@ -71,7 +71,26 @@
     return card;
   }
 
+  // Nel pannello blu: stessa card «Passa a …» e stesso piè di pagina della sidebar.
+  function extraNav(){
+    const box = el('div','gf-stack'); box.dataset.gap = 'md';
+    const up = el('section','gf-sidebar-upgrade'); up.setAttribute('aria-label','Piano successivo');
+    const btn = el('button','gf-sidebar-upgrade__action'); btn.type = 'button';
+    const ic = el('span','gf-sidebar-upgrade__icon'); ic.setAttribute('aria-hidden','true');
+    ic.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-.68 1-2c.56-1.65 2-1 2-1"/><path d="M12 15v5s.68-.55 2-1c1.65-.56 1-2 1-2"/></svg>';
+    btn.append(ic, el('span','gf-sidebar-upgrade__title','Passa a Business'), el('span','gf-sidebar-upgrade__text','Più mezzi, firma, foto ed e-commerce.'));
+    up.appendChild(btn);
+    const foot = el('div','gf-sidebar__footer');
+    foot.appendChild(el('span',null,'© 2026 GiroFacile · v3.11.0'));
+    const links = el('div','gf-sidebar__links');
+    [['Privacy','/privacy-policy'],['Termini','/termini-condizioni'],['Cookie','/cookie-policy']].forEach(([t,h]) => { const a = el('a',null,t); a.href = h; links.appendChild(a); });
+    foot.appendChild(links);
+    box.append(up, foot);
+    return box;
+  }
+
   function extraBlock(){
+    if(options.tone === 'nav') return extraNav();
     const box = el('div','gf-stack'); box.dataset.gap = 'md';
     const notice = el('div','gf-notice');
     const ni = el('span','gf-notice__icon'); ni.setAttribute('aria-hidden','true'); ni.appendChild(icon('report'));

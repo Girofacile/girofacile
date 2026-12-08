@@ -5,17 +5,17 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Anteprima A · Dashboard su telefono · GiroFacile</title>
 <link rel="stylesheet" href="../static/design-system/theme.css">
-<link rel="stylesheet" href="../static/design-system/components.css?v=anteprima-mobile-3">
-<link rel="stylesheet" href="../static/design-system/layout.css">
+<link rel="stylesheet" href="../static/design-system/components.css?v=anteprima-mobile-4">
+<link rel="stylesheet" href="../static/design-system/layout.css?v=anteprima-mobile-4">
 <script src="../static/design-system/shell.js" defer></script>
 <script src="../static/design-system/design-system.js" defer></script>
-<script src="dashboard-mobile.js" defer></script>
+<script src="dashboard-mobile.js?v=4" defer></script>
 </head>
 <!-- Variante A: intestazione con logo, nome della sezione, campanella e account; nella home saluto con «Nuovo giro», numeri scorrevoli, giro in corso, giri programmati e completati; i pannelli dal basso sono elenchi con una riga di spiegazione. -->
 <body data-gf-surface="workspace" data-gf-layout="base">
 <div class="gf-shell" data-gf-shell>
   <div class="gf-shell__main">
-    <header class="gf-header">
+    <header class="gf-header" data-tone="nav">
       <img class="gf-sidebar__mark" src="/static/girofacile-logo.png" alt="GiroFacile" width="36" height="36">
       <div class="gf-header__titles"><h1 class="gf-header__title" id="pageTitle">Dashboard</h1></div>
       <div class="gf-notifications"><button class="gf-icon-button" type="button" aria-label="Notifiche, 2 non lette" data-icon="bell"><span class="gf-icon-button__dot" aria-hidden="true"></span></button></div>
@@ -90,7 +90,7 @@
     </section>
     </main>
   </div>
-  <nav class="gf-bottom-nav" data-layout="even" aria-label="Navigazione">
+  <nav class="gf-bottom-nav" data-layout="even" data-tone="nav" aria-label="Navigazione">
     <button class="gf-bottom-nav__item" type="button" data-go="dashboard" aria-current="page" data-icon="dashboard">Dashboard</button>
     <button class="gf-bottom-nav__item" type="button" data-sheet-open="attivita" aria-haspopup="dialog" aria-expanded="false" data-icon="orders">Attività</button>
     <button class="gf-bottom-nav__item" type="button" data-sheet-open="persone" aria-haspopup="dialog" aria-expanded="false" data-icon="customers">Persone</button>
@@ -99,12 +99,12 @@
   </nav>
 </div>
 <div class="gf-overlay gf-hidden" data-position="bottom" id="sheet">
-  <div class="gf-modal" data-sheet role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+  <div class="gf-modal" data-sheet data-tone="nav" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
     <span class="gf-modal__handle" aria-hidden="true"></span>
     <header class="gf-modal__header"><div><h2 class="gf-modal__title" id="sheetTitle"></h2><p class="gf-muted" id="sheetText"></p></div><button class="gf-icon-button" type="button" data-sheet-close aria-label="Chiudi" data-icon="close"></button></header>
     <div class="gf-modal__body gf-stack" id="sheetBody"></div>
   </div>
 </div>
-<script>document.addEventListener('DOMContentLoaded',()=>GFAnteprima.init({sheet:'list'}));</script>
+<script>document.addEventListener('DOMContentLoaded',()=>GFAnteprima.init({sheet:'list',tone:'nav'}));</script>
 </body>
 </html>

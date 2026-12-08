@@ -335,3 +335,45 @@ body[data-gf-layout="base"] .gf-shell>.gf-bottom-nav{display:none}
   body[data-gf-layout="base"] .gf-shell>.gf-bottom-nav{display:grid;position:fixed;left:var(--gf-space-3);right:var(--gf-space-3);bottom:var(--gf-space-3);z-index:var(--gf-z-menu)}
   body[data-gf-layout="base"] .gf-shell:has(>.gf-bottom-nav) .gf-shell__content{padding-bottom:calc(var(--gf-bottom-nav-height) + var(--gf-space-10))}
 }
+
+/* --- Telefono blu notte (8 dicembre 2026, nuova dashboard su telefono) ---------------------------
+   Sotto i 1024 px, con data-tone="nav", intestazione e barra in basso prendono i colori della sidebar:
+   intestazione blu fissa in alto, barra blu attaccata al fondo dello schermo, pannello dal basso blu
+   con le voci come nel menu del computer. Sul computer l'intestazione resta quella chiara. */
+@media (max-width:1024px){
+  body[data-gf-layout="base"] .gf-header[data-tone="nav"]{
+    position:sticky;top:0;z-index:var(--gf-z-menu);flex-wrap:nowrap;gap:var(--gf-space-3);
+    min-height:0;padding:var(--gf-space-3) var(--gf-space-4);padding-top:max(var(--gf-space-3),env(safe-area-inset-top));
+    background:var(--gf-color-nav);color:var(--gf-color-on-nav);border-bottom:var(--gf-border-width) solid var(--gf-color-nav-divider);
+  }
+  body[data-gf-layout="base"] .gf-header[data-tone="nav"] .gf-header__titles{flex:1;min-width:0}
+  body[data-gf-layout="base"] .gf-header[data-tone="nav"] .gf-header__title{color:var(--gf-color-on-nav);font-size:var(--gf-font-lg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body[data-gf-layout="base"] .gf-header[data-tone="nav"] .gf-header__subtitle{color:var(--gf-color-brand-accent);font-size:var(--gf-font-xs)}
+  body[data-gf-layout="base"] .gf-header[data-tone="nav"] .gf-icon-button{border-color:var(--gf-color-nav-divider);background:var(--gf-color-nav-selected-bg);color:var(--gf-color-on-nav)}
+  body[data-gf-layout="base"] .gf-header[data-tone="nav"] .gf-header__user{padding-left:0;border-left:0;color:var(--gf-color-on-nav)}
+  body[data-gf-layout="base"] .gf-shell>.gf-bottom-nav[data-tone="nav"]{left:0;right:0;bottom:0}
+  body[data-gf-layout="base"] .gf-shell:has(>.gf-bottom-nav[data-tone="nav"]) .gf-shell__content{padding-top:var(--gf-space-4);padding-bottom:calc(var(--gf-bottom-nav-height) + var(--gf-space-8) + env(safe-area-inset-bottom,0px))}
+}
+body[data-gf-surface] .gf-bottom-nav[data-tone="nav"]{
+  border:0;border-top:var(--gf-border-width) solid var(--gf-color-nav-divider);border-radius:0;
+  background:var(--gf-color-nav);box-shadow:var(--gf-shadow-md);padding-bottom:max(var(--gf-space-2),env(safe-area-inset-bottom,0px));
+}
+body[data-gf-surface] .gf-bottom-nav[data-tone="nav"] .gf-bottom-nav__item{color:var(--gf-color-nav-text)}
+body[data-gf-surface] .gf-bottom-nav[data-tone="nav"] .gf-bottom-nav__item:hover{background:var(--gf-color-nav-hover-bg);color:var(--gf-color-on-nav)}
+body[data-gf-surface] .gf-bottom-nav[data-tone="nav"] .gf-bottom-nav__item[aria-current="page"]{background:var(--gf-color-nav-selected-bg);color:var(--gf-color-on-nav)}
+body[data-gf-surface] .gf-bottom-nav[data-tone="nav"] .gf-bottom-nav__item[aria-current="page"] svg{color:var(--gf-color-brand-accent)}
+body[data-gf-surface] .gf-bottom-nav[data-tone="nav"] .gf-bottom-nav__item[aria-expanded="true"]{background:var(--gf-color-nav-hover-bg);color:var(--gf-color-on-nav)}
+/* Pannello dal basso blu notte: stesse voci e stessi colori del menu laterale. */
+body[data-gf-surface] .gf-modal[data-sheet][data-tone="nav"]{border-top-color:var(--gf-color-nav-divider);background:var(--gf-color-nav);color:var(--gf-color-on-nav)}
+body[data-gf-surface] .gf-modal[data-sheet][data-tone="nav"] .gf-modal__header{border-bottom-color:var(--gf-color-nav-divider)}
+body[data-gf-surface] .gf-modal[data-sheet][data-tone="nav"] .gf-modal__title{color:var(--gf-color-on-nav)}
+body[data-gf-surface] .gf-modal[data-sheet][data-tone="nav"] .gf-muted{color:var(--gf-color-nav-text)}
+body[data-gf-surface] .gf-modal[data-sheet][data-tone="nav"] .gf-modal__handle{background:var(--gf-color-nav-muted)}
+body[data-gf-surface] .gf-modal[data-sheet][data-tone="nav"] .gf-icon-button{border-color:var(--gf-color-nav-divider);background:var(--gf-color-nav-selected-bg);color:var(--gf-color-on-nav)}
+body[data-gf-surface] .gf-modal[data-sheet][data-tone="nav"] .gf-list{display:grid;gap:var(--gf-space-2)}
+body[data-gf-surface] .gf-modal[data-sheet][data-tone="nav"] :is(.gf-list-item,button.gf-card){border:var(--gf-border-width) solid var(--gf-color-nav-divider);background:var(--gf-color-nav-hover-bg);color:var(--gf-color-on-nav);box-shadow:none}
+body[data-gf-surface] .gf-modal[data-sheet][data-tone="nav"] :is(button.gf-list-item,button.gf-card):hover{background:var(--gf-color-nav-selected-bg)}
+body[data-gf-surface] .gf-modal[data-sheet][data-tone="nav"] .gf-list-item__main strong{color:var(--gf-color-on-nav)}
+body[data-gf-surface] .gf-modal[data-sheet][data-tone="nav"] .gf-list-item__main small{color:var(--gf-color-nav-text)}
+body[data-gf-surface] .gf-modal[data-sheet][data-tone="nav"] .gf-stat-card__icon{background:var(--gf-color-nav-selected-bg);color:var(--gf-color-brand-accent)}
+body[data-gf-surface] .gf-modal[data-sheet][data-tone="nav"] .gf-sidebar-upgrade{margin:0}
