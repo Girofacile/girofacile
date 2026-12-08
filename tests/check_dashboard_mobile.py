@@ -270,7 +270,7 @@ def assert_dashboard(page, case, width):
     brand = page.locator(".gf-header__brand")
     if not mobile:
         expect(greeting).to_be_hidden()
-        expect(page.locator("#dashMobileRoutesSwitch")).to_be_hidden()
+        expect(page.locator("#dashMobileHome")).to_be_hidden()
         expect(page.locator("#dashMobileMapToggle")).to_be_hidden()
         expect(page.locator("#workspacePageTitle")).to_be_visible()
         if width > 1024:
@@ -286,79 +286,90 @@ def assert_dashboard(page, case, width):
     expect(page.locator("#workspacePageTitle")).to_be_hidden()
 
     if not case["operational"]:
+        # Configurazione incompleta: solo il riquadro dei primi passi, come sul computer.
         expect(page.locator("#workspaceEmptyDashboardV49")).to_be_visible()
-        expect(page.locator("#gfRefEmptySetup")).to_be_visible()
-        expect(page.locator("#gfRefEmptyChoices")).to_be_hidden()
-        expect(page.locator("#gfRefEmptyAction")).to_be_visible()
+        expect(page.locator("#dashMobileHome")).to_be_hidden()
         return
 
+    # Home variante C: saluto, azioni rapide, riquadri e giorni; riepilogo, mappa e tabelle del computer nascosti.
     expect(greeting).to_be_visible()
     expect(page.locator("#dashMobileGreeting")).to_contain_text(case["company"])
     expect(page.locator("#dashMobileShortDate")).to_contain_text("19")
-    expect(greeting.locator("[data-new-route-button]")).to_be_visible()
-    kpis = [page.locator(f"#{name}") for name in
-            ("dashTodayScheduled", "dashTodayProgress", "dashTodayCompletedDeliveries")]
-    expected = [sum(row["status"] == "programmato" and row["data_giro"] == TODAY for row in case["routes"]),
-                sum(row["status"] == "in_corso" for row in case["routes"]),
-                case["completed_deliveries"]]
-    boxes = []
-    for kpi, value in zip(kpis, expected):
-        expect(kpi).to_be_visible()
-        expect(kpi).to_have_text(str(value))
-        card = kpi.locator("xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' gf-stat-strip__cell ')][1]")
-        boxes.append(card.bounding_box())
-        assert kpi.evaluate("el => el.scrollWidth <= el.clientWidth + 1"), f"{label}: clipped KPI value {value}"
-    assert max(box["y"] for box in boxes) - min(box["y"] for box in boxes) <= 2, f"{label}: KPI cards wrap"
-    assert boxes[0]["x"] < boxes[1]["x"] < boxes[2]["x"], f"{label}: unexpected KPI order"
-    assert max(box["width"] for box in boxes) - min(box["width"] for box in boxes) <= 2, f"{label}: unequal KPI card widths"
+    home = page.locator("#dashMobileHome")
+    expect(home).to_be_visible()
+    expect(home.locator(".gf-quick-action")).to_have_count(4)
+    expect(home.locator(".gf-quick-action[data-new-route-button]")).to_be_visible()
+    expect(page.locator("#dashMobileNewRouteLabel")).not_to_contain_text("+")
+    for hidden in ("#tab-dashboard > .gf-stat-strip", "#gfRefHeroWrap", ".gf-dashboard-routes", ".gf-dashboard-resources-grid"):
+        expect(page.locator(hidden)).to_be_hidden()
 
-    active = expected[1] > 0
-    expect(page.locator("#gfRefHeroWrap")).to_have_class(re.compile(r"\bhas-route\b" if active else r"\bis-empty\b"))
-    if active:
-        expect(page.locator("#gfRefOperationalDetail")).to_be_visible()
-        expect(page.locator("#gfRefEmptyState")).to_be_hidden()
-        expect(page.locator("#gfRefStopList li")).to_have_count(3)
+    def free(rows):
+        return sum(row.get("stato", "Disponibile") == "Disponibile" for row in rows)
+    expect(page.locator("#dashMobileVehiclesFree")).to_have_text(str(free(case["vehicles"])))
+    expect(page.locator("#dashMobileVehiclesTotal")).to_have_text(f"/ {len(case['vehicles'])}")
+    expect(page.locator("#dashMobileDriversFree")).to_have_text(str(free(case["drivers"])))
+    expect(page.locator("#dashMobileDriversTotal")).to_have_text(f"/ {len(case['drivers'])}")
+    expect(page.locator("#dashMobileVehiclesDots li")).to_have_count(min(24, len(case["vehicles"])))
+    expect(page.locator("#dashMobileDriversDots li")).to_have_count(min(24, len(case["drivers"])))
+    expect(page.locator('#dashMobileVehiclesDots li[data-state="busy"]')).to_have_count(sum(row.get("stato") == "In uso" for row in case["vehicles"][:24]))
+    if not case["drivers"]:
+        expect(page.locator("#dashMobileDriversText")).to_contain_text("Nessun autista")
+    expect(page.locator("#dashMobileDeliveriesDone")).to_have_text(str(case["completed_deliveries"]))
+    scheduled = [row for row in case["routes"] if row["status"] == "programmato" and (not row.get("data_giro") or row["data_giro"] >= TODAY)]
+    expect(page.locator("#dashMobileScheduledCount")).to_have_text(str(len(scheduled)))
+    for tile in home.locator(".gf-resource-tile").all():
+        box = tile.bounding_box()
+        assert box["x"] >= 0 and box["x"] + box["width"] <= width + 1, f"{label}: tile off screen"
+        assert tile.evaluate("el => el.scrollWidth <= el.clientWidth + 1"), f"{label}: clipped tile"
+
+    live = [row for row in case["routes"] if row["status"] == "in_corso"]
+    ring = page.locator("#dashMobileLiveRing")
+    if live:
+        expect(page.locator("#dashMobileLiveTitle")).to_have_text(live[0].get("nome") or "Giro consegne")
+        expect(ring).to_be_visible()
+        expect(page.locator("#dashMobileLiveText")).to_contain_text("Prossima")
     else:
-        expect(page.locator(".gf-dashboard-mobile-status")).to_be_visible()
-        expect(page.locator("#dashMobileResourceHint")).to_be_visible()
-        if case["name"] in ("mixed-availability", "unavailable-resources"):
-            free_drivers = sum(row.get("stato", "Disponibile") == "Disponibile" for row in case["drivers"])
-            free_vehicles = sum(row.get("stato", "Disponibile") == "Disponibile" for row in case["vehicles"])
-            hint = page.locator("#dashMobileResourceHint").inner_text()
-            assert str(free_drivers) in hint and str(free_vehicles) in hint, f"{label}: unavailable resources counted as free: {hint}"
+        expect(page.locator("#dashMobileLiveTitle")).to_have_text("Nessun giro in corso")
+        expect(ring).to_be_hidden()
+
+    days = page.locator("#dashMobileDays .gf-day-strip__day")
+    expect(days).to_have_count(7)
+    expect(page.locator('#dashMobileDays [aria-pressed="true"]')).to_have_count(1)
+    today_count = sum(row.get("data_giro") == TODAY for row in scheduled)
+    expect(days.first.locator("span")).to_have_text(str(today_count) if today_count else "")
 
     nav = page.locator("#gfMobileBottomNavV62")
     expect(nav).to_be_visible()
     expect(nav.locator(":scope > button")).to_have_count(5)
     expect(nav.locator('[data-mobile-tab="dashboard"]')).to_have_attribute("aria-current", "page")
-    expect(page.locator("#dashMobileRoutesSwitch")).to_be_visible()
-    expect(page.locator('.gf-dashboard-routes [data-routes="scheduled"]')).to_be_visible()
-    expect(page.locator('.gf-dashboard-routes [data-routes="completed"]')).to_be_hidden()
     nav_box = nav.bounding_box()
     assert nav_box["x"] >= 0 and nav_box["x"] + nav_box["width"] <= width + 1, f"{label}: navigation extends off screen"
 
 
 def exercise_mobile_actions(page, output, width):
-    toggle = page.locator("#dashMobileMapToggle")
-    hero = page.locator("#gfRefHeroWrap")
-    drawing = page.locator("#gfRefRouteDrawing")
-    expect(toggle).to_have_attribute("aria-expanded", "false")
-    collapsed_height = drawing.bounding_box()["height"]
-    toggle.click()
-    expect(toggle).to_have_attribute("aria-expanded", "true")
-    expect(hero).to_have_class(re.compile(r"\bis-map-expanded\b"))
-    page.wait_for_function("before => document.getElementById('gfRefRouteDrawing').getBoundingClientRect().height > before + 30", arg=collapsed_height)
-    assert_no_overflow(page, f"expanded map at {width}px")
-    capture(page, output / f"expanded-map-{width}.png")
-    toggle.click()
-    expect(toggle).to_have_attribute("aria-expanded", "false")
-    expect(hero).not_to_have_class(re.compile(r"\bis-map-expanded\b"))
+    # Giorni: toccando un giorno compaiono sotto i suoi giri; ogni riga apre la pagina del giro programmato.
+    days = page.locator("#dashMobileDays .gf-day-strip__day")
+    days.nth(1).click()
+    expect(days.nth(1)).to_have_attribute("aria-pressed", "true")
+    expect(days.first).to_have_attribute("aria-pressed", "false")
+    expect(page.locator("#dashMobileDayRoutes")).to_contain_text("Nessun giro programmato")
+    days.first.click()
+    rows = page.locator("#dashMobileDayRoutes .gf-dashboard-route-item")
+    if rows.count():
+        rows.first.click()
+        expect(page.locator("#tab-dashboard-scheduled")).to_be_visible()
+        page.evaluate("showTab('dashboard')")
+        expect(page.locator("#tab-dashboard")).to_be_visible()
 
-    # Giri programmati / completati oggi: una scheda alla volta.
-    page.locator('#dashMobileRoutesSwitch [data-routes="completed"]').click()
-    expect(page.locator('.gf-dashboard-routes [data-routes="completed"]')).to_be_visible()
-    expect(page.locator('.gf-dashboard-routes [data-routes="scheduled"]')).to_be_hidden()
-    page.locator('#dashMobileRoutesSwitch [data-routes="scheduled"]').click()
+    # Riquadri: mezzi e autisti aprono le loro pagine, il giro senza corse porta alla scelta degli ordini.
+    page.locator("#dashMobileHome .gf-resource-tile", has_text="Mezzi disponibili").click()
+    expect(page.locator("#tab-mezzi")).to_be_visible()
+    page.evaluate("showTab('dashboard')")
+    page.locator("#dashMobileLiveTile").click()
+    expect(page.locator("#tab-ordini")).to_be_visible()
+    page.evaluate("showTab('dashboard')")
+    expect(page.locator("#tab-dashboard")).to_be_visible()
+    capture(page, output / f"home-actions-{width}.png")
 
     # Menu in basso: «Attività» apre il pannello con le voci del menu laterale; «Ordini» apre la pagina vera.
     nav = page.locator("#gfMobileBottomNavV62")
@@ -379,18 +390,6 @@ def exercise_mobile_actions(page, output, width):
     expect(page.locator("#tab-dashboard")).to_be_visible()
     expect(page.locator("#gfRefDetailLoading")).to_be_hidden()
 
-    for index, target in [(0, "ordini"), (1, "clienti")]:
-        page.locator("#gfRefEmptyChoices > button").nth(index).click()
-        expect(page.locator(f"#tab-{target}")).to_be_visible()
-        expect(page.locator("body")).not_to_have_class(re.compile(r"\bgf-dashboard-page-active\b"))
-        expect(page.locator(".gf-dashboard-greeting")).to_be_hidden()
-        expect(page.locator("#workspacePageTitle")).to_be_visible()
-        assert_no_overflow(page, f"{target} after dashboard action at {width}px")
-        page.evaluate("showTab('dashboard')")
-        expect(page.locator("#tab-dashboard")).to_be_visible()
-        expect(page.locator("body")).to_have_class(re.compile(r"\bgf-dashboard-page-active\b"))
-        expect(page.locator("#gfRefDetailLoading")).to_be_hidden()
-
     page.evaluate("showTab('settings')")
     expect(page.locator("body")).not_to_have_class(re.compile(r"\bgf-dashboard-page-active\b"))
     expect(page.locator("#workspacePageTitle")).to_be_visible()
@@ -410,12 +409,12 @@ def exercise_api_error(page, output):
         request_route.fulfill(status=503, content_type="application/json", body='{"detail":"Isolated test failure"}')
 
     # A failed refresh must replace the previous availability hint.
-    hint = page.locator("#dashMobileResourceHint")
+    hint = page.locator("#dashMobileVehiclesText")
     expect(hint).to_contain_text("liberi")
     page.route("**/api/vehicles", fail_vehicles)
     try:
         page.evaluate("loadDashboardHome()")
-        expect(hint).to_contain_text("non disponibile")
+        expect(hint).to_contain_text("Non disponibile")
         assert_no_overflow(page, "API error at 390px")
         capture(page, output / "api-error-390.png")
     finally:
@@ -450,7 +449,7 @@ def main():
                                 exercise_api_error(page, output)
                                 results.append(dict(case="api-error-and-recovery", width=width, passed=True))
                         if case["name"] == "incomplete-setup" and width <= 767:
-                            page.locator("#gfRefEmptyAction").click()
+                            page.locator("#workspaceEmptyDashboardV49 button", has_text="Profilo azienda").click()
                             expect(page.locator("#tab-company")).to_be_visible()
                             expect(page.locator("body")).not_to_have_class(re.compile(r"\bgf-dashboard-page-active\b"))
                         results.append(dict(case=case["name"], width=width, passed=True))

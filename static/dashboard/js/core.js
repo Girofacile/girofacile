@@ -2256,6 +2256,7 @@ function renderGFReferenceDashboardHero(summary){
     if(!root.isConnected || !root.classList.contains("has-route") || root.dataset.gfRefRenderVersion!==String(version))return;
     const rows=Array.isArray(route.consegne)?route.consegne.slice():[];
     rows.sort((a,b)=>(Number(a.ordine)||0)-(Number(b.ordine)||0));
+    window.GFDashboardMobile?.updateNextStop(rows);
     if(!rows.length){
       if(drawing)drawing.innerHTML='<div class="gf-empty"><p>Non sono presenti fermate per questo giro.</p></div>';
       return;
@@ -2369,6 +2370,7 @@ async function loadDashboardHome(startupResources = {}){
         +(late?`<span class="gf-badge" data-status="warning" data-dot data-late-start-dashboard title="Giri di oggi non partiti in orario">${late} in ritardo</span>`:'')
         +(overdueScheduled?`<span class="gf-badge" data-status="warning" data-dot title="Giri di date passate mai avviati: aprili per riprogrammarli o eliminarli">${overdueScheduled} non avviat${overdueScheduled===1?'o':'i'}</span>`:'');
     }
+    window.GFDashboardMobile?.updateRoutes({scheduled,lateToday,overdue:overdueScheduled,inProgress:progress.length,completedDeliveries:completedDeliveriesToday});
     if(progressBox) progressBox.innerHTML = progress.slice(1,3).map(r=>dashRouteItem(r,'progress')).join("");
     document.getElementById("gfRefOtherActive")?.classList.toggle("hidden", progress.length <= 1);
     if(completedBox) completedBox.innerHTML = completedToday.slice(0,3).map(r=>dashRouteItem(r,'completed')).join("") || renderEmptyDashList("Nessun giro completato oggi.", "completed");

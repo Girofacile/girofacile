@@ -1,5 +1,7 @@
-/* Dashboard su telefono (variante C, 8 dicembre 2026).
+/* Dashboard su telefono (home variante C, approvata l'8 dicembre 2026).
    Stesse sezioni e stesse funzioni del computer: qui cambia solo la disposizione della home.
+   Sotto i 768 px la home mostra saluto, azioni rapide, riquadri e giorni (#dashMobileHome);
+   riepilogo, mappa e tabelle del computer restano raggiungibili dalle pagine che i riquadri aprono.
    Intestazione e menu in basso blu notte vengono dal layout base (data-tone="nav" in layout.css). */
 body[data-gf-surface="workspace"] .gf-dashboard-mobile-only{
   display:none;
@@ -9,38 +11,27 @@ body[data-gf-surface="workspace"] .gf-dashboard-mobile-only{
   body.gf-dashboard-page-active #app .gf-dashboard-mobile-only:not([hidden]){
     display:revert;
   }
-  body.gf-dashboard-page-active #app .gf-dashboard-greeting.gf-dashboard-mobile-only{
-    display:flex;
-  }
-  body.gf-dashboard-page-active #app .gf-segmented.gf-dashboard-mobile-only{
-    display:inline-flex;
-  }
   body.gf-dashboard-page-active #app .gf-dashboard-desktop-copy{
     display:none;
   }
 
-  /* Ordine della home: saluto con «Nuovo giro», giro in primo piano, numeri scorrevoli, giri, risorse. */
+  /* Home: saluto, poi il blocco del telefono; le parti del computer non si ripetono. */
   body.gf-dashboard-page-active #app #tab-dashboard>.gf-dashboard-greeting{order:1}
-  body.gf-dashboard-page-active #app #tab-dashboard>#gfRefHeroWrap{order:2}
-  body.gf-dashboard-page-active #app #tab-dashboard>.gf-stat-strip{order:3}
-  body.gf-dashboard-page-active #app #tab-dashboard>#dashMobileRoutesSwitch{order:4;align-self:flex-start}
-  body.gf-dashboard-page-active #app #tab-dashboard>.gf-dashboard-routes{order:5}
-  body.gf-dashboard-page-active #app #tab-dashboard>.gf-dashboard-resources-grid{order:6}
-
-  /* Saluto: il titolo della dashboard da computer, con data e «Nuovo giro» accanto. */
-  body.gf-dashboard-page-active #app .gf-dashboard-greeting{
-    flex-wrap:nowrap;
-    align-items:flex-start;
+  body.gf-dashboard-page-active #app #tab-dashboard>#dashMobileHome{order:2}
+  body.gf-dashboard-page-active #app #tab-dashboard>.gf-stat-strip,
+  body.gf-dashboard-page-active #app #tab-dashboard>#gfRefHeroWrap,
+  body.gf-dashboard-page-active #app #tab-dashboard>.gf-dashboard-routes,
+  body.gf-dashboard-page-active #app #tab-dashboard>.gf-dashboard-resources-grid{
+    display:none;
   }
-  body.gf-dashboard-page-active #app .gf-dashboard-greeting>div{
-    min-width:0;
+  /* Righe dei giri del giorno: la freccia a destra basta, niente icona a sinistra. */
+  body.gf-dashboard-page-active #app #dashMobileDayRoutes .gf-dashboard-route-icon{
+    display:none;
   }
   body.gf-dashboard-page-active #app .gf-dashboard-greeting .gf-title{
     overflow-wrap:anywhere;
   }
-  body.gf-dashboard-page-active #app .gf-dashboard-greeting>.gf-button{
-    flex:none;
-  }
+
   /* In alto resta il marchio: il saluto è già nella pagina. */
   body.gf-dashboard-page-active #app .gf-header .gf-header__titles,
   body.gf-dashboard-page-active #app .gf-header .gf-header__actions{
@@ -51,78 +42,5 @@ body[data-gf-surface="workspace"] .gf-dashboard-mobile-only{
   }
   body.gf-dashboard-page-active #app .gf-header .gf-header__brand .gf-sidebar__brand-name{
     display:inline;
-  }
-  /* Mappa del giro sempre visibile, alta abbastanza da leggere le fermate. */
-  body.gf-dashboard-page-active #app #gfRefRouteDrawing{
-    height:calc(var(--gf-space-12) * 4);
-    min-height:0;
-  }
-
-  /* Giro in primo piano: mappa compatta, ingrandibile con «Espandi» quando non ci sono giri in corso. */
-  body.gf-dashboard-page-active #app #gfRefHeroWrap .gf-dashboard-area-empty-title,
-  body.gf-dashboard-page-active #app #gfRefHeroWrap #dashMobileDepotLocation,
-  body.gf-dashboard-page-active #app #gfRefHeroWrap .gf-dashboard-area-empty-badge,
-  body.gf-dashboard-page-active #app #gfRefHeroWrap.is-empty .gf-dashboard-area-original{
-    display:none;
-  }
-  body.gf-dashboard-page-active #app #gfRefHeroWrap.is-empty .gf-dashboard-area-empty-title,
-  body.gf-dashboard-page-active #app #gfRefHeroWrap.is-empty #dashMobileDepotLocation{
-    display:block;
-  }
-  body.gf-dashboard-page-active #app #gfRefHeroWrap.is-empty .gf-dashboard-area-empty-badge{
-    display:inline-flex;
-  }
-  body.gf-dashboard-page-active #app #gfRefHeroWrap .gf-dashboard-mobile-status:not([hidden]){
-    display:flex;
-    align-items:center;
-    gap:var(--gf-space-2);
-    margin-top:var(--gf-space-3);
-  }
-  body.gf-dashboard-page-active #app .gf-dashboard-status-icon{
-    display:grid;
-    place-items:center;
-    flex:none;
-    width:var(--gf-space-8);
-    height:var(--gf-space-8);
-    border-radius:var(--gf-radius-md);
-    background:var(--gf-color-avatar-2-bg);
-    color:var(--gf-color-avatar-2);
-  }
-  body.gf-dashboard-page-active #app .gf-dashboard-status-icon svg{
-    width:var(--gf-space-4);
-    height:var(--gf-space-4);
-    fill:none;
-    stroke:currentColor;
-    stroke-width:2;
-    stroke-linecap:round;
-    stroke-linejoin:round;
-  }
-  body.gf-dashboard-page-active #app .gf-dashboard-mobile-status>div{
-    display:grid;
-    flex:1;
-    min-width:0;
-  }
-  body.gf-dashboard-page-active #app #dashMobileResourceHint{
-    color:var(--gf-color-muted);
-    font-size:var(--gf-font-xs);
-  }
-  body.gf-dashboard-page-active #app #gfRefHeroWrap.is-empty #gfRefRouteDrawing{
-    height:calc(var(--gf-space-12) * 3);
-    min-height:0;
-  }
-  body.gf-dashboard-page-active #app #gfRefHeroWrap.is-empty.is-map-expanded #gfRefRouteDrawing{
-    height:calc(var(--gf-space-12) * 6);
-  }
-
-  /* Senza giri in corso lo stato è già nella riga sopra la mappa: resta la scelta «Da dove vuoi partire?». */
-  body.gf-dashboard-page-active #app #gfRefEmptyState>.gf-panel__header,
-  body.gf-dashboard-page-active #app #gfRefEmptyDescription{
-    display:none;
-  }
-
-  /* Giri programmati e completati oggi: una scheda alla volta, scelta con i due pulsanti sopra. */
-  body.gf-dashboard-page-active #app .gf-dashboard-routes[data-mobile-show="scheduled"]>[data-routes="completed"],
-  body.gf-dashboard-page-active #app .gf-dashboard-routes[data-mobile-show="completed"]>[data-routes="scheduled"]{
-    display:none;
   }
 }

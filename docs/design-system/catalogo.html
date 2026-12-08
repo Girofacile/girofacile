@@ -6,8 +6,8 @@
 <title>Catalogo componenti · GiroFacile</title>
 <link rel="icon" href="/static/favicon-32x32.png">
 <link rel="stylesheet" href="/static/design-system/theme.css?v=gf_tabella_scorrevole_20261125">
-<link rel="stylesheet" href="/static/design-system/components.css?v=gf_telefono_blu_20261208">
-<link rel="stylesheet" href="/static/design-system/layout.css?v=gf_telefono_blu_20261208">
+<link rel="stylesheet" href="/static/design-system/components.css?v=gf_home_telefono_20261208">
+<link rel="stylesheet" href="/static/design-system/layout.css?v=gf_home_telefono_20261208">
 <script src="/static/design-system/design-system.js?v=gf_schede_2_20261108" defer></script>
 <script src="/static/design-system/charts.js?v=gf_grafici_20261110" defer></script>
 <script src="/static/design-system/shell.js?v=gf_ingranaggio_20261114" defer></script>
@@ -479,6 +479,30 @@
           <div class="gf-stat-strip__cell"><span class="gf-stat-strip__icon" data-tone="neutral" aria-hidden="true" data-catalog-icon="truck"></span><span class="gf-stat-strip__label">Mezzi impegnati</span><strong class="gf-stat-strip__value">1</strong><small class="gf-stat-strip__unit">su 12</small></div>
         </div>
         <p class="gf-muted">Numeri scorrevoli (8/12/2026): .gf-stat-strip[data-scroll]; sotto i 640 px le voci restano in una riga e si scorrono col dito.</p>
+      </div>
+    </section>
+    <section class="gf-panel" aria-labelledby="p3h-title">
+      <header class="gf-panel__header"><h3 class="gf-panel__title" id="p3h-title">Home su telefono: azioni rapide, riquadri e giorni</h3><span class="gf-panel__meta">.gf-quick-actions · .gf-tiles · .gf-resource-tile · .gf-ring · .gf-day-strip · .gf-section-title</span></header>
+      <div class="gf-panel__body gf-stack">
+        <nav class="gf-quick-actions" aria-label="Esempio azioni rapide">
+          <button type="button" class="gf-quick-action" data-primary><span class="gf-quick-action__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></span>Nuovo giro</button>
+          <button type="button" class="gf-quick-action"><span class="gf-quick-action__icon" data-catalog-icon="orders"></span>Nuovo ordine</button>
+          <button type="button" class="gf-quick-action"><span class="gf-quick-action__icon" data-catalog-icon="document"></span>Importa</button>
+          <button type="button" class="gf-quick-action"><span class="gf-quick-action__icon" data-catalog-icon="chat"></span>Chat autisti</button>
+        </nav>
+        <div class="gf-tiles">
+          <button type="button" class="gf-resource-tile" data-layout="wide" data-span="2" data-tone="info"><span class="gf-resource-tile__icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M10 8.5v7l5.5-3.5z"/></svg></span><span><span class="gf-resource-tile__label">Giro Nocera · mattina</span><br><span class="gf-resource-tile__text">Prossima: Bar Pompei alle 09:40</span></span><span class="gf-ring" role="img" aria-label="2 consegne su 4"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="gf-ring__track" cx="18" cy="18" r="15.5"/><circle class="gf-ring__value" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="50 100"/></svg><strong>2/4</strong></span></button>
+          <button type="button" class="gf-resource-tile"><span class="gf-resource-tile__icon" aria-hidden="true" data-catalog-icon="truck"></span><span class="gf-resource-tile__value">2<small>/ 4</small></span><span class="gf-resource-tile__label">Mezzi disponibili</span><span class="gf-resource-tile__text">1 in uso · 1 in manutenzione</span><ul class="gf-resource-tile__dots" aria-hidden="true"><li></li><li data-state="busy"></li><li></li><li data-state="warning"></li></ul></button>
+          <button type="button" class="gf-resource-tile" data-tone="info"><span class="gf-resource-tile__icon" aria-hidden="true" data-catalog-icon="driver"></span><span class="gf-resource-tile__value">1<small>/ 3</small></span><span class="gf-resource-tile__label">Autisti disponibili</span><span class="gf-resource-tile__text">1 in servizio · 1 assente</span><ul class="gf-resource-tile__dots" aria-hidden="true"><li data-state="busy"></li><li></li><li data-state="off"></li></ul></button>
+        </div>
+        <div class="gf-section-title"><h2>Giri programmati</h2><button type="button" class="gf-button" data-variant="link">Vedi tutti ›</button></div>
+        <div class="gf-day-strip" role="group" aria-label="Esempio giri per giorno">
+          <button type="button" class="gf-day-strip__day" aria-pressed="true"><small>Oggi</small><strong>8</strong><span>1</span></button>
+          <button type="button" class="gf-day-strip__day" aria-pressed="false"><small>Mer</small><strong>9</strong><span>2</span></button>
+          <button type="button" class="gf-day-strip__day" aria-pressed="false"><small>Gio</small><strong>10</strong><span></span></button>
+          <button type="button" class="gf-day-strip__day" aria-pressed="false"><small>Ven</small><strong>11</strong><span></span></button>
+        </div>
+        <p class="gf-muted">Approvati l'8/12/2026 (home su telefono, variante C). <code>.gf-resource-tile</code>: <code>data-tone="info|warning|violet"</code> (verde senza), <code>data-layout="wide"</code> con <code>data-span="2"</code> dentro <code>.gf-tiles</code>; un pallino <code>li</code> per mezzo o autista con <code>data-state="busy|off|warning"</code> (verde = disponibile). <code>.gf-ring</code>: SVG 36×36 con <code>pathLength="100"</code> e <code>stroke-dasharray="percentuale 100"</code>. <code>.gf-day-strip__day[aria-pressed="true"]</code> è il giorno scelto; il numero vuoto non si vede.</p>
       </div>
     </section>
     <section class="gf-panel" aria-labelledby="p4-title">

@@ -266,9 +266,11 @@ def main():
                         page.evaluate("name=>showTab(name)",name)
                         page.wait_for_timeout(100)
                         # Il pulsante principale è il componente gf-button (nella sezione o nell'intestazione condivisa).
-                        # Sul telefono "Nuovo giro" della Dashboard sta accanto al saluto, sopra il giro in primo piano.
+                        # Sul telefono "Nuovo giro" della Dashboard è la prima delle azioni rapide sotto il saluto.
                         if name == "dashboard" and width < 768:
-                            assert page.locator('#tab-dashboard .gf-dashboard-greeting [data-new-route-button]').is_visible(),(name,width)
+                            assert page.locator('#dashMobileHome .gf-quick-action[data-primary][data-new-route-button]').is_visible(),(name,width)
+                            capture(page,"workspace-"+name,width)
+                            continue
                         primary_button = page.locator('#app .gf-button[data-variant="primary"]:visible').first
                         assert styles(primary_button,BUTTON_PROPERTIES) == primary,(name,width,styles(primary_button,BUTTON_PROPERTIES),primary)
                         capture(page,"workspace-"+name,width)

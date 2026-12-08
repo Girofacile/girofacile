@@ -276,8 +276,8 @@ def main():
                     assert trigger.get_attribute("aria-expanded") == "false"
                     trigger.click()
                     # The notifications menu overlaps the right-hand KPI in the new header.
-                    # Solo un titolo visibile: il riquadro "Nessun giro in corso" resta nascosto se c'è un giro attivo.
-                    page.locator("#tab-dashboard .gf-panel__title:visible").first.click()
+                    # Clic fuori su un titolo visibile (sul telefono «Giri per giorno», sotto il menu notifiche).
+                    page.locator("#tab-dashboard :is(.gf-panel__title,.gf-section-title h2):visible").first.click()
                     assert not page.locator("#notificationDropdown").is_visible()
                     interactions.append(f"{width}: notifications open, Escape and outside close")
                 # Su telefono e tablet i gruppi del menu laterale si aprono dal menu blu in basso.
