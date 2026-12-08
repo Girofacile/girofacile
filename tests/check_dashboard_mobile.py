@@ -248,6 +248,8 @@ def open_dashboard(page, case, base):
         showGestionaleAfterLogin();
         await initApp();
         acceptCookieNotice();
+        // Il titolare trova la Dashboard già aperta, senza showTab: la home del telefono deve valere subito.
+        if (!document.body.classList.contains('gf-dashboard-page-active')) throw new Error('Dashboard iniziale senza gf-dashboard-page-active');
         applyWorkspaceStateV49(owner.workspace_operational);
         showTab('dashboard');
         await loadDashboardHome();
