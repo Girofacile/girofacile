@@ -5,11 +5,12 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Anteprima A · Dashboard su telefono · GiroFacile</title>
 <link rel="stylesheet" href="../static/design-system/theme.css">
-<link rel="stylesheet" href="../static/design-system/components.css?v=anteprima-mobile-4">
-<link rel="stylesheet" href="../static/design-system/layout.css?v=anteprima-mobile-4">
+<link rel="stylesheet" href="../static/design-system/components.css?v=anteprima-mobile-5">
+<link rel="stylesheet" href="../static/design-system/layout.css?v=anteprima-mobile-5">
 <script src="../static/design-system/shell.js" defer></script>
 <script src="../static/design-system/design-system.js" defer></script>
-<script src="dashboard-mobile.js?v=4" defer></script>
+<script src="dashboard-mobile-pagine.js?v=5" defer></script>
+<script src="dashboard-mobile.js?v=5" defer></script>
 </head>
 <!-- Variante A: intestazione con logo, nome della sezione, campanella e account; nella home saluto con «Nuovo giro», numeri scorrevoli, giro in corso, giri programmati e completati; i pannelli dal basso sono elenchi con una riga di spiegazione. -->
 <body data-gf-surface="workspace" data-gf-layout="base">
@@ -29,8 +30,8 @@
         <button class="gf-button" data-variant="primary" type="button">+ Nuovo giro</button>
       </div>
       <div class="gf-stat-strip" data-icons="side" data-scroll aria-label="Riepilogo di oggi">
-        <button class="gf-stat-strip__cell" type="button"><span class="gf-stat-strip__icon" data-tone="1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M16 3v4 M8 3v4 M4 11h16"/></svg></span><span class="gf-stat-strip__label">Giri programmati</span><strong class="gf-stat-strip__value">2</strong><small class="gf-stat-strip__unit">da oggi</small></button>
-        <button class="gf-stat-strip__cell" type="button"><span class="gf-stat-strip__icon" data-tone="2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M10 8.5v7l5.5-3.5z"/></svg></span><span class="gf-stat-strip__label">Giri in corso</span><strong class="gf-stat-strip__value">1</strong><small class="gf-stat-strip__unit">attivi adesso</small></button>
+        <button class="gf-stat-strip__cell" type="button" data-go="giri-programmati"><span class="gf-stat-strip__icon" data-tone="1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M16 3v4 M8 3v4 M4 11h16"/></svg></span><span class="gf-stat-strip__label">Giri programmati</span><strong class="gf-stat-strip__value">2</strong><small class="gf-stat-strip__unit">da oggi</small></button>
+        <button class="gf-stat-strip__cell" type="button" data-go="giri-in-corso"><span class="gf-stat-strip__icon" data-tone="2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M10 8.5v7l5.5-3.5z"/></svg></span><span class="gf-stat-strip__label">Giri in corso</span><strong class="gf-stat-strip__value">1</strong><small class="gf-stat-strip__unit">attivi adesso</small></button>
         <div class="gf-stat-strip__cell"><span class="gf-stat-strip__icon" data-tone="3" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8 12.2l2.8 2.8 5.2-5.6"/></svg></span><span class="gf-stat-strip__label">Consegne completate</span><strong class="gf-stat-strip__value">2</strong><small class="gf-stat-strip__unit">oggi</small></div>
         <div class="gf-stat-strip__cell"><span class="gf-stat-strip__icon" data-tone="5" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0"/></svg></span><span class="gf-stat-strip__label">Autisti impegnati</span><strong class="gf-stat-strip__value">1</strong><small class="gf-stat-strip__unit">su 10</small></div>
         <div class="gf-stat-strip__cell"><span class="gf-stat-strip__icon" data-tone="neutral" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 6h11v10H2z M13 9h5l3 3v4h-8z M6.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M17.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg></span><span class="gf-stat-strip__label">Mezzi impegnati</span><strong class="gf-stat-strip__value">1</strong><small class="gf-stat-strip__unit">su 12</small></div>
@@ -70,7 +71,7 @@
             <li class="gf-stop is-next is-highlighted"><span class="gf-stop__number">3</span><span class="gf-stop__main"><span class="gf-stop__name">Bar Pompei Scavi</span><span class="gf-stop__meta">Via Villa dei Misteri 14, Pompei <span class="gf-badge" data-kind="ztl">ZTL</span></span></span><span class="gf-stop__time">09:40</span></li>
             <li class="gf-stop"><span class="gf-stop__number">4</span><span class="gf-stop__main"><span class="gf-stop__name">Cash &amp; Carry Nocera</span><span class="gf-stop__meta">Zona industriale Fosso Imperatore</span></span><span class="gf-stop__time">10:30</span></li>
           </ol>
-          <div class="gf-route-panel__footer"><button class="gf-button" data-variant="link" type="button">Apri controllo giri ›</button></div>
+          <div class="gf-route-panel__footer"><button class="gf-button" data-variant="link" type="button" data-go="giri-in-corso">Apri controllo giri ›</button></div>
         </div>
       </section>
       <section class="gf-panel"><header class="gf-panel__header"><h2 class="gf-panel__title">Giri programmati</h2><span class="gf-badge" data-status="neutral">2</span></header>
@@ -78,16 +79,12 @@
             <button class="gf-list-item" data-align="top" type="button"><span class="gf-list-item__main"><strong>Mer 9/12 · Alessandro Paglietta · Pomigliano d’Arco</strong><small>Fiat Ducato 1 · 3 consegne · 74,75 km</small></span><span class="gf-badge" data-status="warning">Programmato</span></button>
             <button class="gf-list-item" data-align="top" type="button"><span class="gf-list-item__main"><strong>Gio 10/12 · Marco Esposito · Salerno</strong><small>Iveco Daily 3 · 6 consegne · 92,3 km</small></span><span class="gf-badge" data-status="warning">Programmato</span></button>
           </div>
-        <footer class="gf-panel__footer"><button class="gf-button" data-variant="link" type="button">Vedi tutti i giri ›</button></footer></section>
+        <footer class="gf-panel__footer"><button class="gf-button" data-variant="link" type="button" data-go="giri-programmati">Vedi tutti i giri ›</button></footer></section>
       <section class="gf-panel"><header class="gf-panel__header"><h2 class="gf-panel__title">Giri completati oggi</h2><span class="gf-badge" data-status="neutral">0</span></header>
           <div class="gf-empty"><span class="gf-empty__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8 12.2l2.8 2.8 5.2-5.6"/></svg></span><h3 class="gf-subtitle">Nessun giro completato oggi</h3><p>I giri chiusi dagli autisti compaiono qui.</p></div>
-        <footer class="gf-panel__footer"><button class="gf-button" data-variant="link" type="button">Vedi lo storico ›</button></footer></section>
+        <footer class="gf-panel__footer"><button class="gf-button" data-variant="link" type="button" data-go="storico">Vedi lo storico ›</button></footer></section>
     </div>
-    <section id="page" class="gf-stack gf-hidden" data-gap="lg">
-      <div><button class="gf-button" data-variant="secondary" data-size="sm" type="button" data-go="dashboard">‹ Torna alla dashboard</button></div>
-      <h2 class="gf-title" data-page-title>Pagina</h2>
-      <div class="gf-empty"><p>Le pagine interne si progettano nel passo 3, una alla volta.</p></div>
-    </section>
+    <section id="page" class="gf-stack gf-hidden" data-gap="lg"></section>
     </main>
   </div>
   <nav class="gf-bottom-nav" data-layout="even" data-tone="nav" aria-label="Navigazione">
