@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Variante B · Home su telefono · GiroFacile</title>
+<link rel="stylesheet" href="../static/design-system/theme.css?v=anteprima-home-1">
+<link rel="stylesheet" href="../static/design-system/components.css?v=anteprima-home-1">
+<link rel="stylesheet" href="../static/design-system/layout.css?v=anteprima-home-1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
+<script src="../static/design-system/design-system.js?v=anteprima-home-1" defer></script>
+<script src="dashboard-home.js?v=anteprima-home-1" defer></script>
+</head>
+<body data-gf-surface="workspace" data-gf-layout="base">
+<div class="gf-shell" data-gf-shell>
+  <div class="gf-shell__main">
+    <header class="gf-header" data-tone="nav">
+      <a class="gf-sidebar__brand gf-header__brand" href="#"><img class="gf-sidebar__mark" src="../static/girofacile-logo.png" alt="" width="36" height="36"><span class="gf-sidebar__brand-name">GiroFacile</span></a>
+      <div class="gf-header__titles"><h1 class="gf-header__title">Dashboard</h1></div>
+      <div class="gf-notifications"><button type="button" class="gf-icon-button" aria-label="Notifiche, 2 non lette"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9 M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="gf-icon-button__dot" aria-hidden="true"></span></button></div>
+      <button type="button" class="gf-header__user" aria-label="Account"><span class="gf-avatar" data-tone="5" aria-hidden="true">SI</span></button>
+    </header>
+    <main class="gf-shell__content gf-stack" data-gap="md">
+      <p class="gf-muted">Anteprima B — solo il riassunto: giro in corso in una riga, elenchi corti, risorse in due righe · Varianti: <a href="dashboard-home-a.html">A</a> · <a href="dashboard-home-b.html" aria-current="page">B</a> · <a href="dashboard-home-c.html">C</a></p>
+      <div class="gf-cluster" data-justify="between">
+        <div><h2 class="gf-title">Buongiorno, Supermercati Iorio</h2><p class="gf-muted">Martedì 8 dicembre</p></div>
+        <button type="button" class="gf-button" data-variant="primary">+ Nuovo giro</button>
+      </div>
+      <div class="gf-stat-strip" data-icons="side" data-scroll aria-label="Riepilogo di oggi"><button class="gf-stat-strip__cell" type="button"><span class="gf-stat-strip__icon" data-tone="1" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M16 3v4 M8 3v4 M4 11h16"/></svg></span><span class="gf-stat-strip__label">Giri programmati</span><strong class="gf-stat-strip__value">2</strong><small class="gf-stat-strip__unit">da oggi</small></button><button class="gf-stat-strip__cell" type="button"><span class="gf-stat-strip__icon" data-tone="2" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M10 8.5v7l5.5-3.5z"/></svg></span><span class="gf-stat-strip__label">Giri in corso</span><strong class="gf-stat-strip__value">1</strong><small class="gf-stat-strip__unit">attivi adesso</small></button><button class="gf-stat-strip__cell" type="button"><span class="gf-stat-strip__icon" data-tone="3" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8 12.2l2.8 2.8 5.2-5.6"/></svg></span><span class="gf-stat-strip__label">Consegne completate</span><strong class="gf-stat-strip__value">2</strong><small class="gf-stat-strip__unit">oggi</small></button><button class="gf-stat-strip__cell" type="button"><span class="gf-stat-strip__icon" data-tone="5" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0"/></svg></span><span class="gf-stat-strip__label">Autisti impegnati</span><strong class="gf-stat-strip__value">1</strong><small class="gf-stat-strip__unit">su 3</small></button><button class="gf-stat-strip__cell" type="button"><span class="gf-stat-strip__icon" data-tone="neutral" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11v10H2z M13 9h5l3 3v4h-8z M6.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M17.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg></span><span class="gf-stat-strip__label">Mezzi impegnati</span><strong class="gf-stat-strip__value">1</strong><small class="gf-stat-strip__unit">su 4</small></button></div>
+      <section class="gf-panel">
+        <header class="gf-panel__header"><h2 class="gf-panel__title">Giri in corso</h2><span class="gf-badge" data-status="info" data-dot>1 attivo</span></header>
+        <div class="gf-panel__body gf-stack" data-gap="sm">
+          <div class="gf-cluster" data-justify="between"><strong>Giro Nocera · mattina</strong><span class="gf-muted">arrivo 10:45</span></div>
+          <p class="gf-muted">Alessandro Paglietta · Fiat Ducato · prossima: Bar Pompei Scavi alle 09:40</p>
+          <div class="gf-progress"><div class="gf-progress__top"><span><b>2 su 4</b> completate</span><span>2 da fare</span></div><div class="gf-progress__track" role="img" aria-label="2 completate, 2 da fare"><span class="gf-progress__done" data-gf-width="50"></span></div></div>
+        </div>
+        <footer class="gf-panel__footer"><button type="button" class="gf-button" data-variant="link">Apri mappa e fermate ›</button></footer>
+      </section>
+<section class="gf-panel"><header class="gf-panel__header"><h2 class="gf-panel__title">Giri programmati</h2><span class="gf-badge" data-status="neutral">2</span></header><div class="gf-list"><button type="button" class="gf-list-item"><span class="gf-list-item__main"><strong>Mer 9/12 · Marco Esposito</strong><small>Iveco Daily · 6 consegne · 92 km</small></span><span class="gf-badge" data-status="warning">Programmato</span></button><button type="button" class="gf-list-item"><span class="gf-list-item__main"><strong>Gio 10/12 · Alessandro Paglietta</strong><small>Fiat Ducato · 3 consegne · 75 km</small></span><span class="gf-badge" data-status="warning">Programmato</span></button></div><footer class="gf-panel__footer"><button type="button" class="gf-button" data-variant="link">Vedi tutti i giri ›</button></footer></section>
+      <section class="gf-panel"><header class="gf-panel__header"><h2 class="gf-panel__title">Oggi</h2></header><div class="gf-list">
+        <button type="button" class="gf-list-item"><span class="gf-list-item__main"><strong>Giri completati</strong><small>Nessun giro chiuso finora</small></span><span class="gf-badge" data-status="neutral">0</span></button>
+        <button type="button" class="gf-list-item"><span class="gf-list-item__main"><strong>Mezzi</strong><small>1 in uso · 2 disponibili · 1 in manutenzione</small></span><span class="gf-badge" data-status="info">1/4</span></button>
+        <button type="button" class="gf-list-item"><span class="gf-list-item__main"><strong>Autisti</strong><small>1 in servizio · 1 disponibile · 1 assente</small></span><span class="gf-badge" data-status="info">1/3</span></button>
+      </div></section>
+    </main>
+  </div>
+  <nav class="gf-bottom-nav" data-layout="even" data-tone="nav" aria-label="Navigazione">
+    <button type="button" class="gf-bottom-nav__item" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z"/></svg>Dashboard</button>
+    <button type="button" class="gf-bottom-nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9z M7 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1 M9 12h6 M9 16h6"/></svg>Attività</button>
+    <button type="button" class="gf-bottom-nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1 M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M21 20v-1a4 4 0 0 0-3-3.9 M16 4.1a3.5 3.5 0 0 1 0 6.8"/></svg>Persone</button>
+    <button type="button" class="gf-bottom-nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11v10H2z M13 9h5l3 3v4h-8z M6.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M17.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>Risorse</button>
+    <button type="button" class="gf-bottom-nav__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16 M4 12h16 M4 18h16"/></svg>Altro</button>
+  </nav>
+</div>
+</body></html>
