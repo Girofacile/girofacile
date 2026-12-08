@@ -9,8 +9,7 @@
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=8967">
 <meta charset="utf-8">
 <title>GiroFacile</title>
-<!-- Temporaneo: su smartphone si usa l'interfaccia desktop (larghezza fissa, zoom con le dita). -->
-<meta name="viewport" content="width=1440">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="/static/dashboard/css/core.css?v=gf_grafici_20261110" rel="stylesheet">
 <link href="/static/password-strength.css?v=password_policy_20261008_1" rel="stylesheet">
 <script src="/api/billing/catalog.js"></script>
@@ -33,8 +32,8 @@
 
 <!-- Shared GiroFacile design system; legacy sheets retain feature layout. -->
 <link rel="stylesheet" href="/static/design-system/theme.css?v=gf_tabella_scorrevole_20261125">
-<link rel="stylesheet" href="/static/design-system/components.css?v=gf_cookie_riga_20261205">
-<link rel="stylesheet" href="/static/design-system/layout.css?v=gf_banner_unico_20261101">
+<link rel="stylesheet" href="/static/design-system/components.css?v=gf_telefono_blu_20261208">
+<link rel="stylesheet" href="/static/design-system/layout.css?v=gf_telefono_blu_20261208">
 <link rel="stylesheet" href="/static/design-system/workspace.css?v=gf_selection_20261016">
 <link rel="stylesheet" href="/static/design-system/portals.css?v=ds_20261007_reference_2">
 <script src="/static/design-system/design-system.js?v=gf_schede_2_20261108" defer></script>
@@ -45,7 +44,7 @@
 <link rel="stylesheet" href="/static/dashboard/css/dashboard-real-map.css?v=gf_route_detail_20261020b">
 <link rel="stylesheet" href="/static/dashboard/css/in-progress-reference.css?v=gf_selection_20261016">
 <link rel="stylesheet" href="/static/dashboard/css/company.css?v=gf_scala_20261101">
-<link rel="stylesheet" href="/static/dashboard/css/dashboard-mobile.css?v=gf_dashboard_mobile_20261019">
+<link rel="stylesheet" href="/static/dashboard/css/dashboard-mobile.css?v=gf_telefono_blu_20261208">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
 </head>
 <body data-gf-surface="workspace" data-gf-layout="base" data-gf-auth="checking">
@@ -188,13 +187,13 @@
   <div class="gf-shell__scrim"></div>
 
   <div class="gf-shell__main">
-    <header class="gf-header">
+    <header class="gf-header" data-tone="nav">
+      <a class="gf-sidebar__brand gf-header__brand" href="/dashboard" onclick="showTab('dashboard');return false" aria-label="GiroFacile, torna alla dashboard"><img class="gf-sidebar__mark" src="/static/girofacile-logo.png" alt="" aria-hidden="true" width="36" height="36"><span class="gf-sidebar__brand-name">GiroFacile</span></a>
       <button type="button" class="gf-icon-button gf-header__menu" aria-label="Apri il menu" aria-controls="gf-shell-sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16 M4 12h16 M4 18h16"/></svg></button>
       <button type="button" class="gf-icon-button gf-header__back gf-hidden" data-show-on-tabs="ordini-collegamenti" onclick="showTab('ordini')" aria-label="Torna agli ordini" title="Torna agli ordini"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6 M9 12h10"/></svg></button>
       <button type="button" class="gf-icon-button gf-header__back order-source-back-topbar gf-hidden" data-show-on-tabs="ordine-fonte" onclick="GFOrderSources.back()" aria-label="Torna alle fonti ordini" title="Torna alle fonti ordini"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6 M9 12h10"/></svg></button>
       <button type="button" id="workspaceTopbarBack" class="gf-icon-button gf-header__back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6 M9 12h10"/></svg></button>
       <div class="gf-header__titles" data-hide-on-tabs="route-preview"><h1 class="gf-header__title" id="workspacePageTitle">Buongiorno</h1><span id="workspacePageBadge" class="gf-badge" hidden></span><p class="gf-header__subtitle" id="workspacePageSubtitle">Panoramica operativa delle consegne e dell’attività aziendale.</p></div>
-      <div class="gf-header__mobile-identity gf-dashboard-mobile-only"><time id="dashMobileDate"></time><h1 id="dashMobileCompany">La tua azienda</h1></div>
 
       <div id="companySaveBar" class="gf-savebar hidden" data-floating role="status" aria-live="polite">
         <span>Modifiche non salvate</span>
@@ -216,18 +215,18 @@
           <button id="tutorResumeBtn" type="button" class="gf-button" data-variant="secondary" hidden onclick="GFTutor.resume()">Riprendi la guida al primo giro</button>
         </div>
         <button type="button" id="scheduledCancelRouteBtn" class="gf-button" data-variant="danger" hidden onclick="cancelScheduledRoute(dashboardScheduledSelectedId)">Annulla giro</button>
-        <div class="gf-notifications notification-center-v30">
-          <button type="button" id="notificationBellBtn" class="gf-icon-button" onclick="toggleNotificationsDropdown()" data-gf-notification-trigger aria-controls="notificationDropdown" aria-expanded="false" title="Notifiche interne" aria-label="Notifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9 M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="notificationBadge" class="gf-icon-button__dot hidden" aria-hidden="true">0</span></button>
-          <div id="notificationDropdown" class="gf-notifications__panel hidden">
-            <div class="gf-notifications__head">
-              <div><strong>Notifiche</strong><small id="notificationSubtitle">Aggiornamenti operativi</small></div>
-              <button type="button" class="gf-icon-button" aria-label="Chiudi le notifiche" onclick="showNotificationsDropdownV30(false)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button>
-            </div>
-            <div id="notificationList" class="gf-notifications__list">
-              <div class="gf-empty"><p>Nessuna notifica.</p></div>
-            </div>
-            <footer class="gf-modal__footer"><button type="button" id="notificationReadAll" class="gf-button" data-variant="secondary" data-size="sm" onclick="markAllNotificationsRead()">Segna tutte lette</button></footer>
+      </div>
+      <div class="gf-notifications notification-center-v30">
+        <button type="button" id="notificationBellBtn" class="gf-icon-button" onclick="toggleNotificationsDropdown()" data-gf-notification-trigger aria-controls="notificationDropdown" aria-expanded="false" title="Notifiche interne" aria-label="Notifiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9 M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="notificationBadge" class="gf-icon-button__dot hidden" aria-hidden="true">0</span></button>
+        <div id="notificationDropdown" class="gf-notifications__panel hidden">
+          <div class="gf-notifications__head">
+            <div><strong>Notifiche</strong><small id="notificationSubtitle">Aggiornamenti operativi</small></div>
+            <button type="button" class="gf-icon-button" aria-label="Chiudi le notifiche" onclick="showNotificationsDropdownV30(false)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button>
           </div>
+          <div id="notificationList" class="gf-notifications__list">
+            <div class="gf-empty"><p>Nessuna notifica.</p></div>
+          </div>
+          <footer class="gf-modal__footer"><button type="button" id="notificationReadAll" class="gf-button" data-variant="secondary" data-size="sm" onclick="markAllNotificationsRead()">Segna tutte lette</button></footer>
         </div>
       </div>
       <button type="button" class="gf-header__user" onclick="openProfilePanel()" title="Apri profilo account">
@@ -332,18 +331,13 @@
         </div>
 
         <!-- Dashboard: nessun dato dimostrativo. -->
-        <div class="gf-dashboard-overview gf-dashboard-mobile-only"><h2>Panoramica di oggi</h2><time id="dashMobileShortDate"></time></div>
-        <div class="gf-stat-strip" data-icons="side" aria-label="Riepilogo di oggi">
+        <div class="gf-cluster gf-dashboard-greeting gf-dashboard-mobile-only" data-justify="between"><div><h2 class="gf-title" id="dashMobileGreeting">Buongiorno</h2><p class="gf-muted"><time id="dashMobileShortDate"></time> · consegne e risorse di oggi</p></div><button type="button" class="gf-button" data-variant="primary" data-new-route-button onclick="openPlanningSelection()"><span data-gf-label="new_route">Nuovo giro</span></button></div>
+        <div class="gf-stat-strip" data-icons="side" data-scroll aria-label="Riepilogo di oggi">
           <button class="gf-stat-strip__cell" type="button" onclick="openDashboardScheduledPage()"><span class="gf-stat-strip__icon" data-tone="1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M16 3v4 M8 3v4 M4 11h16"/></svg></span><span class="gf-stat-strip__label gf-dashboard-desktop-copy">Giri programmati</span><span class="gf-stat-strip__label gf-dashboard-mobile-only">Programmati</span><strong class="gf-stat-strip__value" id="dashTodayScheduled">0</strong><small class="gf-stat-strip__unit gf-dashboard-desktop-copy">oggi</small><small class="gf-stat-strip__unit gf-dashboard-mobile-only">per oggi</small></button>
           <button class="gf-stat-strip__cell" type="button" onclick="openDashboardInProgressPage()"><span class="gf-stat-strip__icon" data-tone="2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M10 8.5v7l5.5-3.5z"/></svg></span><span class="gf-stat-strip__label">Giri in corso</span><strong class="gf-stat-strip__value" id="dashTodayProgress">0</strong><small class="gf-stat-strip__unit gf-dashboard-desktop-copy">attivi adesso</small><small class="gf-stat-strip__unit gf-dashboard-mobile-only">attivi ora</small></button>
           <div class="gf-stat-strip__cell"><span class="gf-stat-strip__icon" data-tone="3" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M8 12.2l2.8 2.8 5.2-5.6"/></svg></span><span class="gf-stat-strip__label gf-dashboard-mobile-only">Consegne fatte</span><span class="gf-stat-strip__label gf-dashboard-desktop-copy">Consegne completate</span><strong class="gf-stat-strip__value" id="dashTodayCompletedDeliveries">0</strong><small class="gf-stat-strip__unit gf-dashboard-desktop-copy">dagli autisti oggi</small><small class="gf-stat-strip__unit gf-dashboard-mobile-only">oggi</small></div>
           <div class="gf-stat-strip__cell"><span class="gf-stat-strip__icon" data-tone="5" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0"/></svg></span><span class="gf-stat-strip__label">Autisti impegnati</span><strong class="gf-stat-strip__value" id="dashBusyDrivers">0</strong><small class="gf-stat-strip__unit" id="gfRefDriverCountMeta">su 0</small></div>
           <div class="gf-stat-strip__cell"><span class="gf-stat-strip__icon" data-tone="neutral" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 6h11v10H2z M13 9h5l3 3v4h-8z M6.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M17.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg></span><span class="gf-stat-strip__label">Mezzi impegnati</span><strong class="gf-stat-strip__value" id="dashBusyVehicles">0</strong><small class="gf-stat-strip__unit" id="gfRefVehicleCountMeta">su 0</small></div>
-        </div>
-        <div class="gf-dashboard-resources gf-dashboard-mobile-only" id="dashMobileResources" aria-label="Impiego delle risorse" aria-busy="true">
-          <button type="button" onclick="showTab('autisti')">Autisti <strong id="dashMobileDriversCount">—</strong></button>
-          <button type="button" onclick="showTab('mezzi')">Mezzi <strong id="dashMobileVehiclesCount">—</strong></button>
-          <span id="dashMobileAvailability" data-status="neutral" role="status">Caricamento…</span>
         </div>
         <section class="gf-route-panel" id="gfRefHeroWrap" aria-label="Area operativa e giro di consegne">
           <div class="gf-route-panel__map">
@@ -379,9 +373,10 @@
             </div>
           </div>
         </section>
-        <div class="gf-grid gf-dashboard-routes" data-cols="2">
-          <section class="gf-panel"><header class="gf-panel__header"><h2 class="gf-panel__title">Giri programmati</h2><span class="gf-badge" data-status="neutral" id="dashScheduledBadge">0</span></header><div id="dashScheduledList"></div><footer class="gf-panel__footer" data-justify="between"><span class="gf-cluster" id="dashScheduledIssues" aria-live="polite"></span><button type="button" class="gf-button" data-variant="link" onclick="openDashboardScheduledPage()">Vedi tutti i giri ›</button></footer></section>
-          <section class="gf-panel"><header class="gf-panel__header"><h2 class="gf-panel__title">Giri completati oggi</h2><span class="gf-badge" data-status="neutral" id="dashCompletedBadge">0</span></header><div id="dashCompletedList"></div><footer class="gf-panel__footer"><button type="button" class="gf-button" data-variant="link" onclick="openDashboardCompletedPage()">Vedi lo storico ›</button></footer></section>
+        <div class="gf-segmented gf-dashboard-mobile-only" id="dashMobileRoutesSwitch" role="group" aria-label="Giri da mostrare"><button type="button" data-routes="scheduled" aria-pressed="true" onclick="GFDashboardMobile.showRoutes('scheduled')">Programmati</button><button type="button" data-routes="completed" aria-pressed="false" onclick="GFDashboardMobile.showRoutes('completed')">Completati oggi</button></div>
+        <div class="gf-grid gf-dashboard-routes" data-cols="2" data-mobile-show="scheduled">
+          <section class="gf-panel" data-routes="scheduled"><header class="gf-panel__header"><h2 class="gf-panel__title">Giri programmati</h2><span class="gf-badge" data-status="neutral" id="dashScheduledBadge">0</span></header><div id="dashScheduledList"></div><footer class="gf-panel__footer" data-justify="between"><span class="gf-cluster" id="dashScheduledIssues" aria-live="polite"></span><button type="button" class="gf-button" data-variant="link" onclick="openDashboardScheduledPage()">Vedi tutti i giri ›</button></footer></section>
+          <section class="gf-panel" data-routes="completed"><header class="gf-panel__header"><h2 class="gf-panel__title">Giri completati oggi</h2><span class="gf-badge" data-status="neutral" id="dashCompletedBadge">0</span></header><div id="dashCompletedList"></div><footer class="gf-panel__footer"><button type="button" class="gf-button" data-variant="link" onclick="openDashboardCompletedPage()">Vedi lo storico ›</button></footer></section>
         </div>
         <div class="gf-grid gf-dashboard-resources-grid" data-cols="2">
           <section class="gf-panel"><header class="gf-panel__header"><h2 class="gf-panel__title">Stato mezzi</h2><button type="button" class="gf-button" data-variant="link" onclick="showTab('mezzi')">Tutti i mezzi</button></header><div class="gf-table-wrap"><table class="gf-table" data-gf-responsive="cards"><thead><tr><th scope="col">Mezzo</th><th scope="col">Targa</th><th scope="col">Stato</th></tr></thead><tbody id="dashVehicleStatus"></tbody></table></div></section>
@@ -1267,13 +1262,20 @@
     </main>
   </div>
 
-  <nav class="gf-bottom-nav" id="gfMobileBottomNavV62" aria-label="Navigazione mobile">
-    <button type="button" class="gf-bottom-nav__item" data-mobile-tab="dashboard" onclick="mobileGoTabV62('dashboard')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z"/></svg>Dashboard</button>
-    <button type="button" class="gf-bottom-nav__item" data-mobile-tab="dashboard-in-progress" onclick="mobileGoTabV62('dashboard-in-progress')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11v10H2z M13 9h5l3 3v4h-8z M6.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M17.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>Giri</button>
-    <button type="button" class="gf-bottom-nav__item main" data-primary onclick="closeMobileMoreMenuV62();openPlanningSelection()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg><span>Nuovo giro</span></button>
-    <button type="button" class="gf-bottom-nav__item" data-mobile-tab="storico" onclick="mobileGoTabV62('storico')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7 M3 4v5h5 M12 7v5l3 2"/></svg>Storico</button>
-    <button type="button" class="gf-bottom-nav__item" onclick="toggleMobileMoreMenuV62()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01 M12 12h.01 M19 12h.01"/></svg>Altro</button>
+  <nav class="gf-bottom-nav" id="gfMobileBottomNavV62" data-layout="even" data-tone="nav" aria-label="Navigazione mobile">
+    <button type="button" class="gf-bottom-nav__item" data-mobile-tab="dashboard" onclick="showTab('dashboard')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z"/></svg>Dashboard</button>
+    <button type="button" class="gf-bottom-nav__item" data-mobile-group="attivita" aria-haspopup="dialog" aria-expanded="false" aria-controls="gfMobileSheet" onclick="GFDashboardMobile.openSheet('attivita')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9z M7 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1 M9 12h6 M9 16h6"/></svg>Attività</button>
+    <button type="button" class="gf-bottom-nav__item" data-mobile-group="persone" aria-haspopup="dialog" aria-expanded="false" aria-controls="gfMobileSheet" onclick="GFDashboardMobile.openSheet('persone')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1 M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M21 20v-1a4 4 0 0 0-3-3.9 M16 4.1a3.5 3.5 0 0 1 0 6.8"/></svg>Persone</button>
+    <button type="button" class="gf-bottom-nav__item" data-mobile-group="risorse" aria-haspopup="dialog" aria-expanded="false" aria-controls="gfMobileSheet" onclick="GFDashboardMobile.openSheet('risorse')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11v10H2z M13 9h5l3 3v4h-8z M6.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M17.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>Risorse</button>
+    <button type="button" class="gf-bottom-nav__item" data-mobile-group="sistema" aria-haspopup="dialog" aria-expanded="false" aria-controls="gfMobileSheet" onclick="GFDashboardMobile.openSheet('sistema')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16 M4 12h16 M4 18h16"/></svg>Altro</button>
   </nav>
+  <div class="gf-overlay gf-hidden" data-position="bottom" id="gfMobileSheet" onclick="if(event.target===this)GFDashboardMobile.closeSheet()">
+    <div class="gf-modal" data-sheet data-tone="nav" role="dialog" aria-modal="true" aria-labelledby="gfMobileSheetTitle" tabindex="-1">
+      <span class="gf-modal__handle" aria-hidden="true"></span>
+      <header class="gf-modal__header"><div><h2 class="gf-modal__title" id="gfMobileSheetTitle"></h2></div><button type="button" class="gf-icon-button" onclick="GFDashboardMobile.closeSheet()" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button></header>
+      <div class="gf-modal__body gf-stack" id="gfMobileSheetBody"></div>
+    </div>
+  </div>
 </div>
 
 <div id="driverFormOverlay" class="gf-overlay hidden" onclick="closeDriverModal(event)">
@@ -1633,14 +1635,14 @@
 <script src="/static/dashboard/js/navigation.js?v=gf_pagina_in_alto_20261125"></script>
 <script src="/static/dashboard/js/history.js?v=gf_costo_pedaggi_20261125"></script>
 <script src="/static/password-strength.js?v=gf_password_al_focus_20261204"></script>
-<script src="/static/dashboard/js/collaborators.js?v=gf_collaudo_20261110"></script>
+<script src="/static/dashboard/js/collaborators.js?v=gf_telefono_blu_20261208"></script>
 <script src="/static/dashboard/js/orders.js?v=gf_riga_seleziona_20261124"></script>
 <script src="/static/dashboard/js/order-import.js?v=gf_import_tollerante_20261125"></script>
 <script src="/static/dashboard/js/order-sources.js?v=gf_funzione_non_inclusa_20261118"></script>
 <script src="/static/dashboard/js/dashboard-real-map.js?v=gf_priority_hero_20261025"></script>
 <script src="/static/dashboard/js/in-progress-reference.js?v=gf_partenza_deposito_20261124"></script>
-<script src="/static/dashboard/js/core.js?v=gf_cookie_registrazione_20261205"></script>
-<script src="/static/dashboard/js/dashboard-mobile.js?v=gf_dashboard_mobile_20261019"></script>
+<script src="/static/dashboard/js/core.js?v=gf_telefono_blu_20261208"></script>
+<script src="/static/dashboard/js/dashboard-mobile.js?v=gf_telefono_blu_20261208"></script>
 <script src="/static/dashboard/js/occasional-stops.js?v=gf_verifica_automatica_20261112"></script>
 <link rel="stylesheet" href="/static/dashboard/css/fleet-review.css?v=gf_suddivisione_20261025">
 <script src="/static/dashboard/js/fleet-review.js?v=gf_tabella_fermate_20261124"></script>

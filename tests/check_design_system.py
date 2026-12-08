@@ -257,7 +257,7 @@ def main():
                     sidebar_icon = styles(page.locator("#app .gf-sidebar__item .gf-sidebar__icon").first,("width","height","boxShadow"))
                     # Le dimensioni in rem possono dare 17.99px: si confronta al pixel.
                     assert round(float(sidebar_icon["width"][:-2])) == 18 and round(float(sidebar_icon["height"][:-2])) == 18 and sidebar_icon["boxShadow"] == "none",sidebar_icon
-                    assert page.locator("#app .gf-sidebar__brand-name").evaluate("""el => {
+                    assert page.locator("#app .gf-sidebar .gf-sidebar__brand-name").evaluate("""el => {
                         const probe=document.createElement('span');probe.style.color='var(--gf-color-on-primary)';
                         el.append(probe);const match=getComputedStyle(el).color===getComputedStyle(probe).color;
                         probe.remove();return match;
@@ -266,11 +266,9 @@ def main():
                         page.evaluate("name=>showTab(name)",name)
                         page.wait_for_timeout(100)
                         # Il pulsante principale è il componente gf-button (nella sezione o nell'intestazione condivisa).
-                        # Sul telefono "Nuovo giro" della Dashboard sta nella barra di navigazione in basso.
+                        # Sul telefono "Nuovo giro" della Dashboard sta accanto al saluto, sopra il giro in primo piano.
                         if name == "dashboard" and width < 768:
-                            assert page.locator('#gfMobileBottomNavV62 [data-primary]').is_visible(),(name,width)
-                            capture(page,"workspace-"+name,width)
-                            continue
+                            assert page.locator('#tab-dashboard .gf-dashboard-greeting [data-new-route-button]').is_visible(),(name,width)
                         primary_button = page.locator('#app .gf-button[data-variant="primary"]:visible').first
                         assert styles(primary_button,BUTTON_PROPERTIES) == primary,(name,width,styles(primary_button,BUTTON_PROPERTIES),primary)
                         capture(page,"workspace-"+name,width)

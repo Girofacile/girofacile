@@ -346,14 +346,24 @@ body[data-gf-layout="base"] .gf-shell>.gf-bottom-nav{display:none}
     min-height:0;padding:var(--gf-space-3) var(--gf-space-4);padding-top:max(var(--gf-space-3),env(safe-area-inset-top));
     background:var(--gf-color-nav);color:var(--gf-color-on-nav);border-bottom:var(--gf-border-width) solid var(--gf-color-nav-divider);
   }
+  body[data-gf-layout="base"] .gf-header[data-tone="nav"] .gf-header__menu{display:none}
+  body[data-gf-layout="base"] .gf-header[data-tone="nav"] .gf-header__brand{display:flex;flex:none;align-items:center;gap:var(--gf-space-2);padding:0;color:var(--gf-color-on-nav)}
+  body[data-gf-layout="base"] .gf-header[data-tone="nav"] .gf-header__brand .gf-sidebar__brand-name{display:none}
   body[data-gf-layout="base"] .gf-header[data-tone="nav"] .gf-header__titles{flex:1;min-width:0}
   body[data-gf-layout="base"] .gf-header[data-tone="nav"] .gf-header__title{color:var(--gf-color-on-nav);font-size:var(--gf-font-lg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  body[data-gf-layout="base"] .gf-header[data-tone="nav"] .gf-header__subtitle{color:var(--gf-color-brand-accent);font-size:var(--gf-font-xs)}
+  body[data-gf-layout="base"] .gf-header[data-tone="nav"] .gf-header__subtitle{color:var(--gf-color-brand-accent);font-size:var(--gf-font-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Azioni della pagina su una seconda riga blu; senza azioni visibili la riga non c'è. */
+  body[data-gf-layout="base"] .gf-header[data-tone="nav"]:has(.gf-header__actions){flex-wrap:wrap}
+  body[data-gf-layout="base"] .gf-header[data-tone="nav"] .gf-header__actions{order:3;width:100%;margin-left:0;gap:var(--gf-space-2)}
+  body[data-gf-layout="base"] .gf-header[data-tone="nav"] .gf-header__actions:not(:has(>:not(.gf-hidden):not(.hidden):not([hidden]):not(:empty))){display:none}
+  body[data-gf-layout="base"] .gf-header[data-tone="nav"] .gf-header__user-copy{display:none}
   body[data-gf-layout="base"] .gf-header[data-tone="nav"] .gf-icon-button{border-color:var(--gf-color-nav-divider);background:var(--gf-color-nav-selected-bg);color:var(--gf-color-on-nav)}
   body[data-gf-layout="base"] .gf-header[data-tone="nav"] .gf-header__user{padding-left:0;border-left:0;color:var(--gf-color-on-nav)}
   body[data-gf-layout="base"] .gf-shell>.gf-bottom-nav[data-tone="nav"]{left:0;right:0;bottom:0}
   body[data-gf-layout="base"] .gf-shell:has(>.gf-bottom-nav[data-tone="nav"]) .gf-shell__content{padding-top:var(--gf-space-4);padding-bottom:calc(var(--gf-bottom-nav-height) + var(--gf-space-8) + env(safe-area-inset-bottom,0px))}
 }
+/* Marchio nell'intestazione: solo sul telefono, al posto del menu laterale. */
+body[data-gf-layout="base"] .gf-header__brand{display:none}
 body[data-gf-surface] .gf-bottom-nav[data-tone="nav"]{
   border:0;border-top:var(--gf-border-width) solid var(--gf-color-nav-divider);border-radius:0;
   background:var(--gf-color-nav);box-shadow:var(--gf-shadow-md);padding-bottom:max(var(--gf-space-2),env(safe-area-inset-bottom,0px));

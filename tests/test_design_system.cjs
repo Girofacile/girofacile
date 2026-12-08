@@ -352,10 +352,11 @@ test('workspace legal links live in navigation and advanced legal docs live in s
   assert.doesNotMatch(sidebar,/Sicurezza|DPA|Fornitori|>API</);
   assert.doesNotMatch(html,/class="dashboard-legal-footer"/);
 
-  // Su smartphone le stesse voci legali restano nella sidebar, aperta dal pulsante "Altro".
+  // Su smartphone il pulsante "Altro" apre il pannello del gruppo «Azienda e sistema», che copia
+  // il piè di pagina della sidebar con le stesse voci legali.
   const mobile=html.slice(html.indexOf('id="gfMobileBottomNavV62"'),html.indexOf('</nav>',html.indexOf('id="gfMobileBottomNavV62"')));
-  assert.match(mobile,/onclick="toggleMobileMoreMenuV62\(\)"/);
-  assert.match(read('static/dashboard/js/core.js'),/function toggleMobileMoreMenuV62\(\)\{ window\.GFShell\?\.open\(\); \}/);
+  assert.match(mobile,/onclick="GFDashboardMobile\.openSheet\('sistema'\)"[^>]*>[\s\S]*?Altro<\/button>/);
+  assert.match(read('static/dashboard/js/dashboard-mobile.js'),/querySelector\('\.gf-sidebar \.gf-sidebar__footer'\)/);
 
   const core=read('static/dashboard/js/core.js');
   const support=core.slice(core.indexOf('function ensureSupportModalV60'),core.indexOf('function openSupportPanelV49'));

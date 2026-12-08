@@ -322,16 +322,21 @@ def main():
                     assert page.locator("#settingDeliverySignature").is_enabled()
                     assert not page.locator("#companySaveChangesBtn").evaluate("el => el.classList.contains('collaborator-denied')")
                     if width <= 768:
-                        # Su mobile il menu è la sidebar a scomparsa del layout base condiviso.
-                        page.get_by_role("button", name="Apri il menu", exact=True).click()
-                        menu = page.locator("#gf-shell-sidebar")
-                        menu.wait_for(state="visible")
-                        assert menu.locator('[data-tab="company"]').is_visible()
-                        assert menu.locator('[data-tab="settings"]').is_visible()
-                        assert menu.locator('[data-tab="collaboratori"]').is_hidden()
-                        menu.locator('[data-tab="settings"]').click()
+                        # Su telefono i gruppi del menu laterale si aprono dal menu blu in basso, con gli stessi permessi.
+                        nav = page.locator("#gfMobileBottomNavV62")
+                        sheet = page.locator("#gfMobileSheet")
+                        nav.locator('[data-mobile-group="persone"]').click()
+                        sheet.wait_for(state="visible")
+                        assert sheet.locator(".gf-list-item", has_text="Collaboratori").count() == 0
+                        page.keyboard.press("Escape")
+                        sheet.wait_for(state="hidden")
+                        nav.locator('[data-mobile-group="sistema"]').click()
+                        sheet.wait_for(state="visible")
+                        assert sheet.locator(".gf-list-item", has_text="Azienda").is_visible()
+                        assert sheet.locator(".gf-list-item", has_text="Impostazioni").is_visible()
+                        sheet.locator(".gf-list-item", has_text="Impostazioni").click()
+                        sheet.wait_for(state="hidden")
                         assert page.locator("#tab-settings").is_visible()
-                        assert page.locator("[data-gf-shell]").get_attribute("data-gf-shell-open") != "true"
                     else:
                         assert page.locator('[data-tab="company"]').is_visible()
                         assert page.locator('[data-tab="settings"]').is_visible()

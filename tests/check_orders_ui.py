@@ -93,10 +93,12 @@ def main():
                     page.route('**/*',handle)
                     page.goto('http://orders.test/dashboard',wait_until='networkidle')
                     page.evaluate("owner=>{currentSessionUser=owner;showGestionaleAfterLogin();acceptCookieNotice();showTab('dashboard');}",ME)
-                    # Su mobile la voce Ordini è nella sidebar a scomparsa del layout base.
-                    if page.get_by_role('button',name='Apri il menu',exact=True).is_visible():
-                        page.get_by_role('button',name='Apri il menu',exact=True).click()
-                    page.locator('button.gf-sidebar__item[data-tab="ordini"]').click()
+                    # Su telefono e tablet la voce Ordini è nel pannello «Attività» del menu blu in basso.
+                    if page.locator('#gfMobileBottomNavV62 [data-mobile-group="attivita"]').is_visible():
+                        page.locator('#gfMobileBottomNavV62 [data-mobile-group="attivita"]').click()
+                        page.locator('#gfMobileSheet .gf-list-item',has_text='Ordini').click()
+                    else:
+                        page.locator('button.gf-sidebar__item[data-tab="ordini"]').click()
                     page.wait_for_function("document.getElementById('ordersMessage').textContent.includes('Nessun ordine')")
                     assert page.locator('#ordersVerifyAll').count()==0
                     page.locator('#ordersNew').click()

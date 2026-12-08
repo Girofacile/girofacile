@@ -7,20 +7,13 @@
   let canPlan=true;
 
   function syncHeader(){
-    const user=typeof currentSessionUser!=='undefined'?(currentSessionUser||{}):{};
-    const saved=localStorage.getItem('girofacile_company_name')||'';
-    const account=user.username||localStorage.getItem('girofacile_account_name')||'';
-    const company=String(user.company_name||(saved!==account?saved:'')).trim()||'La tua azienda';
-    text('dashMobileCompany',company);
-    if(get('dashMobileCompany'))get('dashMobileCompany').title=company;
+    // Saluto della home su telefono: lo stesso testo del titolo della dashboard da computer.
+    if(typeof dashboardGreetingTitle==='function')text('dashMobileGreeting',dashboardGreetingTitle());
     const now=new Date();
-    const date=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
-    const shortDate=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'short'}).format(now);
+    const shortDate=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long'}).format(now);
     const iso=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
-    for(const [id,value] of [['dashMobileDate',date.charAt(0).toUpperCase()+date.slice(1)],['dashMobileShortDate',shortDate.toLocaleUpperCase('it-IT')]]){
-      const node=get(id);
-      if(node){node.textContent=value;node.dateTime=iso;}
-    }
+    const node=get('dashMobileShortDate');
+    if(node){node.textContent=shortDate.charAt(0).toUpperCase()+shortDate.slice(1);node.dateTime=iso;}
   }
 
   function syncResourceHint(){
@@ -28,9 +21,6 @@
   }
 
   function loading(){
-    get('dashMobileResources')?.setAttribute('aria-busy','true');
-    const status=get('dashMobileAvailability');
-    if(status){status.dataset.status='neutral';status.textContent='Caricamento…';}
     resourceHint='Caricamento risorse…';
     syncResourceHint();
     syncHeader();
@@ -38,38 +28,19 @@
 
   function updateResources(drivers,vehicles){
     const count=(items,state)=>items.filter(item=>(item.stato||'Disponibile')===state).length;
-    const busyDrivers=count(drivers,'In servizio'),busyVehicles=count(vehicles,'In uso');
     const freeDrivers=count(drivers,'Disponibile'),freeVehicles=count(vehicles,'Disponibile');
-    text('dashMobileDriversCount',`${busyDrivers}/${drivers.length}`);
-    text('dashMobileVehiclesCount',`${busyVehicles}/${vehicles.length}`);
-    get('dashMobileDriversCount')?.parentElement.setAttribute('aria-label',`Autisti: ${busyDrivers} impegnati su ${drivers.length}, ${freeDrivers} disponibili`);
-    get('dashMobileVehiclesCount')?.parentElement.setAttribute('aria-label',`Mezzi: ${busyVehicles} impegnati su ${vehicles.length}, ${freeVehicles} disponibili`);
-    let label,tone;
     if(!drivers.length||!vehicles.length){
-      label='Da configurare';tone='neutral';
       resourceHint=`Aggiungi ${!drivers.length&&!vehicles.length?'autisti e mezzi':!drivers.length?'autisti':'mezzi'} per iniziare`;
     }else if(freeDrivers===drivers.length&&freeVehicles===vehicles.length){
-      label='Disponibili';tone='success';
       resourceHint='Tutti i mezzi e gli autisti sono liberi';
     }else{
-      label=busyDrivers+busyVehicles?'In attività':'Disponibilità ridotta';tone='warning';
       resourceHint=`${freeDrivers} autist${freeDrivers===1?'a':'i'} e ${freeVehicles} mezz${freeVehicles===1?'o':'i'} disponibili`;
     }
-    const status=get('dashMobileAvailability');
-    if(status){status.textContent=label;status.dataset.status=tone;}
-    get('dashMobileResources')?.setAttribute('aria-busy','false');
     syncResourceHint();
   }
 
   function loadError(){
     resourceHint='Disponibilità delle risorse non disponibile';
-    text('dashMobileDriversCount','—');text('dashMobileVehiclesCount','—');
-    const status=get('dashMobileAvailability');
-    if(status){status.textContent='Dati non disponibili';status.dataset.status='neutral';}
-    get('dashMobileResources')?.setAttribute('aria-busy','false');
-    // Non lasciare i conteggi precedenti nelle etichette accessibili dopo un errore.
-    get('dashMobileDriversCount')?.parentElement.setAttribute('aria-label','Apri autisti: disponibilità non disponibile');
-    get('dashMobileVehiclesCount')?.parentElement.setAttribute('aria-label','Apri mezzi: disponibilità non disponibile');
     syncResourceHint();
   }
 
@@ -113,5 +84,120 @@
     return `${date} · ${stops} fermat${stops===1?'a':'e'}${Number.isFinite(km)&&km>0?' · '+new Intl.NumberFormat('it-IT',{maximumFractionDigits:2}).format(km)+' km':''}`;
   }
 
-  window.GFDashboardMobile=Object.freeze({syncHeader,loading,updateResources,loadError,renderHero,updateDepot,toggleMap,routeMeta});
+  // Home su telefono: una sola scheda con la scelta tra giri programmati e completati oggi.
+  function showRoutes(kind){
+    const grid=document.querySelector('#tab-dashboard .gf-dashboard-routes');
+    if(grid)grid.dataset.mobileShow=kind;
+    document.querySelectorAll('#dashMobileRoutesSwitch [data-routes]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.routes===kind)));
+  }
+
+  /* Menu in basso: ogni gruppo apre un pannello con le stesse voci del menu laterale del computer.
+     Le voci si leggono dal menu laterale, così permessi, piano, contatori e voci nascoste restano identici. */
+  const SHEET_TITLES={attivita:'Attività',persone:'Persone',risorse:'Risorse',sistema:'Altro'};
+  let sheetTrigger=null;
+
+  function shown(node){
+    if(!node||node.hidden)return false;
+    if(node.classList.contains('hidden')||node.classList.contains('gf-hidden')||node.classList.contains('collaborator-denied'))return false;
+    return getComputedStyle(node).display!=='none';
+  }
+
+  function make(tag,className,content){
+    const node=document.createElement(tag);
+    if(className)node.className=className;
+    if(content!=null)node.textContent=content;
+    return node;
+  }
+
+  function sheetRow(label,iconSource,onChoose,extra){
+    const row=make('button','gf-list-item');
+    row.type='button';
+    const icon=make('span','gf-stat-card__icon');
+    icon.setAttribute('aria-hidden','true');
+    const svg=iconSource?.querySelector('svg');
+    if(svg){const copy=svg.cloneNode(true);copy.removeAttribute('class');icon.appendChild(copy);}
+    const main=make('span','gf-list-item__main');
+    main.appendChild(make('strong',null,label));
+    if(extra?.text)main.appendChild(make('small',null,extra.text));
+    row.append(icon,main);
+    if(extra?.count){const badge=make('span','gf-badge',extra.count);badge.dataset.status='info';row.appendChild(badge);}
+    const arrow=make('span','gf-muted','›');arrow.setAttribute('aria-hidden','true');row.appendChild(arrow);
+    row.addEventListener('click',()=>{closeSheet(false);onChoose();});
+    return row;
+  }
+
+  function groupRows(group){
+    const list=make('div','gf-list');
+    document.querySelectorAll(`.gf-sidebar [data-sidebar-group="${group}"] .gf-sidebar__item`).forEach(item=>{
+      if(!shown(item))return;
+      const count=item.querySelector('.gf-sidebar__count');
+      const label=item.querySelector('span:not(.gf-sidebar__count)')?.textContent.trim()||item.textContent.trim();
+      list.appendChild(sheetRow(label,item,()=>item.click(),{count:shown(count)&&count.textContent.trim()!=='0'?count.textContent.trim():''}));
+    });
+    return list;
+  }
+
+  function accountRows(){
+    const nodes=[];
+    const user=document.querySelector('.gf-header__user');
+    if(user){
+      const list=make('div','gf-list');
+      list.appendChild(sheetRow(get('topProfileName')?.textContent.trim()||'Il tuo account',null,()=>user.click(),{text:get('topProfileRole')?.textContent.trim()||'Profilo account'}));
+      const avatar=get('topProfileAvatar')?.cloneNode(true);
+      if(avatar){avatar.removeAttribute('id');list.firstChild.querySelector('.gf-stat-card__icon').replaceWith(avatar);}
+      nodes.push(list);
+    }
+    const upgrade=get('sidebarUpgrade');
+    if(shown(upgrade)){
+      const copy=upgrade.cloneNode(true);
+      copy.removeAttribute('id');
+      copy.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+      copy.querySelector('button')?.addEventListener('click',()=>{closeSheet(false);get('sidebarUpgradeButton')?.click();});
+      copy.querySelector('button')?.removeAttribute('onclick');
+      nodes.push(copy);
+    }
+    const footer=document.querySelector('.gf-sidebar .gf-sidebar__footer');
+    if(footer)nodes.push(footer.cloneNode(true));
+    return nodes;
+  }
+
+  function openSheet(group){
+    const overlay=get('gfMobileSheet'),body=get('gfMobileSheetBody');
+    if(!overlay||!body)return;
+    if(!overlay.classList.contains('gf-hidden')&&overlay.dataset.group===group){closeSheet();return;}
+    overlay.dataset.group=group;
+    text('gfMobileSheetTitle',SHEET_TITLES[group]||'Menu');
+    body.replaceChildren(groupRows(group),...(group==='sistema'?accountRows():[]));
+    document.querySelectorAll('#gfMobileBottomNavV62 [data-mobile-group]').forEach(button=>button.setAttribute('aria-expanded',String(button.dataset.mobileGroup===group)));
+    sheetTrigger=document.querySelector(`#gfMobileBottomNavV62 [data-mobile-group="${group}"]`);
+    overlay.classList.remove('gf-hidden');
+    overlay.querySelector('.gf-modal')?.focus({preventScroll:true});
+  }
+
+  function closeSheet(restoreFocus=true){
+    const overlay=get('gfMobileSheet');
+    if(!overlay||overlay.classList.contains('gf-hidden'))return;
+    overlay.classList.add('gf-hidden');
+    delete overlay.dataset.group;
+    document.querySelectorAll('#gfMobileBottomNavV62 [data-mobile-group]').forEach(button=>button.setAttribute('aria-expanded','false'));
+    if(restoreFocus)sheetTrigger?.focus({preventScroll:true});
+    sheetTrigger=null;
+  }
+
+  // Voce evidenziata nel menu in basso: il gruppo del menu laterale che contiene la pagina aperta.
+  function syncNav(){
+    const nav=get('gfMobileBottomNavV62');
+    if(!nav)return;
+    const active=document.querySelector('.tab:not(.hidden)')?.id?.replace(/^tab-/,'')||'dashboard';
+    const current=document.querySelector('.gf-sidebar .gf-sidebar__item[aria-current="page"]');
+    const group=/^dashboard/.test(active)||['giro','route-preview'].includes(active)?'dashboard':(current?.closest('[data-sidebar-group]')?.dataset.sidebarGroup||'dashboard');
+    nav.querySelectorAll('button').forEach(button=>button.removeAttribute('aria-current'));
+    nav.querySelector(group==='dashboard'?'[data-mobile-tab="dashboard"]':`[data-mobile-group="${group}"]`)?.setAttribute('aria-current','page');
+  }
+
+  if(typeof document!=='undefined'){
+    document.addEventListener('keydown',event=>{if(event.key==='Escape')closeSheet();});
+  }
+
+  window.GFDashboardMobile=Object.freeze({syncHeader,loading,updateResources,loadError,renderHero,updateDepot,toggleMap,routeMeta,showRoutes,openSheet,closeSheet,syncNav});
 })();

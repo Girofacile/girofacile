@@ -266,20 +266,23 @@ def assert_dashboard(page, case, width):
     label = f"{case['name']} at {width}px"
     assert_no_overflow(page, label)
     mobile = width <= 767
-    identity = page.locator(".gf-header__mobile-identity")
-    overview = page.locator(".gf-dashboard-overview")
+    greeting = page.locator(".gf-dashboard-greeting")
+    brand = page.locator(".gf-header__brand")
     if not mobile:
-        expect(identity).to_be_hidden()
-        expect(overview).to_be_hidden()
-        expect(page.locator("#dashMobileAvailability")).to_be_hidden()
+        expect(greeting).to_be_hidden()
+        expect(page.locator("#dashMobileRoutesSwitch")).to_be_hidden()
         expect(page.locator("#dashMobileMapToggle")).to_be_hidden()
         expect(page.locator("#workspacePageTitle")).to_be_visible()
+        if width > 1024:
+            expect(brand).to_be_hidden()
+            expect(page.locator("#gfMobileBottomNavV62")).to_be_hidden()
         return
 
-    expect(identity).to_be_visible()
-    expect(page.locator("#dashMobileCompany")).to_have_text(case["company"])
-    expect(page.locator("#dashMobileDate")).to_contain_text("19")
-    expect(page.locator("#dashMobileDate")).to_contain_text("2026")
+    # Telefono: intestazione blu notte con il marchio, saluto e «Nuovo giro» nella pagina.
+    expect(brand).to_be_visible()
+    header_bg = page.locator(".gf-header").evaluate("el => getComputedStyle(el).backgroundColor")
+    nav_bg = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--gf-color-nav').trim()")
+    assert header_bg != "rgba(0, 0, 0, 0)" and nav_bg, f"{label}: header not navy ({header_bg})"
     expect(page.locator("#workspacePageTitle")).to_be_hidden()
 
     if not case["operational"]:
@@ -289,12 +292,14 @@ def assert_dashboard(page, case, width):
         expect(page.locator("#gfRefEmptyAction")).to_be_visible()
         return
 
-    expect(overview).to_be_visible()
+    expect(greeting).to_be_visible()
+    expect(page.locator("#dashMobileGreeting")).to_contain_text(case["company"])
     expect(page.locator("#dashMobileShortDate")).to_contain_text("19")
+    expect(greeting.locator("[data-new-route-button]")).to_be_visible()
     kpis = [page.locator(f"#{name}") for name in
-            ("dashTodayProgress", "dashTodayScheduled", "dashTodayCompletedDeliveries")]
-    expected = [sum(row["status"] == "in_corso" for row in case["routes"]),
-                sum(row["status"] == "programmato" and row["data_giro"] == TODAY for row in case["routes"]),
+            ("dashTodayScheduled", "dashTodayProgress", "dashTodayCompletedDeliveries")]
+    expected = [sum(row["status"] == "programmato" and row["data_giro"] == TODAY for row in case["routes"]),
+                sum(row["status"] == "in_corso" for row in case["routes"]),
                 case["completed_deliveries"]]
     boxes = []
     for kpi, value in zip(kpis, expected):
@@ -307,28 +312,7 @@ def assert_dashboard(page, case, width):
     assert boxes[0]["x"] < boxes[1]["x"] < boxes[2]["x"], f"{label}: unexpected KPI order"
     assert max(box["width"] for box in boxes) - min(box["width"] for box in boxes) <= 2, f"{label}: unequal KPI card widths"
 
-    for kind, selector, busy_state in [
-        ("drivers", "#dashMobileDriversCount", "In servizio"),
-        ("vehicles", "#dashMobileVehiclesCount", "In uso"),
-    ]:
-        rows = case[kind]
-        expected_count = f"{sum(row.get('stato') == busy_state for row in rows)}/{len(rows)}"
-        actual = re.sub(r"\s", "", page.locator(selector).inner_text())
-        assert actual == expected_count, f"{label}: {kind} {actual} != {expected_count}"
-    availability = page.locator("#dashMobileAvailability")
-    expect(availability).to_be_visible()
-    expect(page.locator("#dashMobileResources")).to_have_attribute("aria-busy", "false")
-    expect(availability).to_have_attribute("data-status", case["availability"])
-    if case["name"] == "all-free":
-        expect(availability).to_contain_text("Disponibili")
-    elif case["name"] == "no-resources":
-        expect(availability).to_contain_text("configurare")
-    elif case["name"] == "unavailable-resources":
-        expect(availability).to_contain_text("ridotta")
-    else:
-        expect(availability).to_contain_text("attività")
-
-    active = expected[0] > 0
+    active = expected[1] > 0
     expect(page.locator("#gfRefHeroWrap")).to_have_class(re.compile(r"\bhas-route\b" if active else r"\bis-empty\b"))
     if active:
         expect(page.locator("#gfRefOperationalDetail")).to_be_visible()
@@ -347,6 +331,9 @@ def assert_dashboard(page, case, width):
     expect(nav).to_be_visible()
     expect(nav.locator(":scope > button")).to_have_count(5)
     expect(nav.locator('[data-mobile-tab="dashboard"]')).to_have_attribute("aria-current", "page")
+    expect(page.locator("#dashMobileRoutesSwitch")).to_be_visible()
+    expect(page.locator('.gf-dashboard-routes [data-routes="scheduled"]')).to_be_visible()
+    expect(page.locator('.gf-dashboard-routes [data-routes="completed"]')).to_be_hidden()
     nav_box = nav.bounding_box()
     assert nav_box["x"] >= 0 and nav_box["x"] + nav_box["width"] <= width + 1, f"{label}: navigation extends off screen"
 
@@ -367,11 +354,36 @@ def exercise_mobile_actions(page, output, width):
     expect(toggle).to_have_attribute("aria-expanded", "false")
     expect(hero).not_to_have_class(re.compile(r"\bis-map-expanded\b"))
 
+    # Giri programmati / completati oggi: una scheda alla volta.
+    page.locator('#dashMobileRoutesSwitch [data-routes="completed"]').click()
+    expect(page.locator('.gf-dashboard-routes [data-routes="completed"]')).to_be_visible()
+    expect(page.locator('.gf-dashboard-routes [data-routes="scheduled"]')).to_be_hidden()
+    page.locator('#dashMobileRoutesSwitch [data-routes="scheduled"]').click()
+
+    # Menu in basso: «Attività» apre il pannello con le voci del menu laterale; «Ordini» apre la pagina vera.
+    nav = page.locator("#gfMobileBottomNavV62")
+    nav.locator('[data-mobile-group="attivita"]').click()
+    sheet = page.locator("#gfMobileSheet")
+    expect(sheet).to_be_visible()
+    expect(nav.locator('[data-mobile-group="attivita"]')).to_have_attribute("aria-expanded", "true")
+    expect(sheet.locator(".gf-list-item", has_text="Storico")).to_be_visible()
+    sheet.locator(".gf-list-item", has_text="Ordini").click()
+    expect(sheet).to_be_hidden()
+    expect(page.locator("#tab-ordini")).to_be_visible()
+    expect(nav.locator('[data-mobile-group="attivita"]')).to_have_attribute("aria-current", "page")
+    nav.locator('[data-mobile-group="sistema"]').click()
+    expect(sheet.locator(".gf-list-item", has_text="Impostazioni")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(sheet).to_be_hidden()
+    nav.locator('[data-mobile-tab="dashboard"]').click()
+    expect(page.locator("#tab-dashboard")).to_be_visible()
+    expect(page.locator("#gfRefDetailLoading")).to_be_hidden()
+
     for index, target in [(0, "ordini"), (1, "clienti")]:
         page.locator("#gfRefEmptyChoices > button").nth(index).click()
         expect(page.locator(f"#tab-{target}")).to_be_visible()
         expect(page.locator("body")).not_to_have_class(re.compile(r"\bgf-dashboard-page-active\b"))
-        expect(page.locator(".gf-header__mobile-identity")).to_be_hidden()
+        expect(page.locator(".gf-dashboard-greeting")).to_be_hidden()
         expect(page.locator("#workspacePageTitle")).to_be_visible()
         assert_no_overflow(page, f"{target} after dashboard action at {width}px")
         page.evaluate("showTab('dashboard')")
@@ -383,7 +395,7 @@ def exercise_mobile_actions(page, output, width):
     expect(page.locator("body")).not_to_have_class(re.compile(r"\bgf-dashboard-page-active\b"))
     expect(page.locator("#workspacePageTitle")).to_be_visible()
     page.evaluate("showTab('dashboard')")
-    expect(page.locator(".gf-header__mobile-identity")).to_be_visible()
+    expect(page.locator(".gf-dashboard-greeting")).to_be_visible()
     assert_no_overflow(page, f"returned dashboard at {width}px")
 
 
@@ -397,25 +409,19 @@ def exercise_api_error(page, output):
     def fail_vehicles(request_route):
         request_route.fulfill(status=503, content_type="application/json", body='{"detail":"Isolated test failure"}')
 
-    # A failed refresh must clear the previous green availability and counts.
-    expect(page.locator("#dashMobileAvailability")).to_have_attribute("data-status", "success")
+    # A failed refresh must replace the previous availability hint.
+    hint = page.locator("#dashMobileResourceHint")
+    expect(hint).to_contain_text("liberi")
     page.route("**/api/vehicles", fail_vehicles)
     try:
         page.evaluate("loadDashboardHome()")
-        expect(page.locator("#dashMobileAvailability")).to_have_attribute("data-status", "neutral")
-        expect(page.locator("#dashMobileAvailability")).to_contain_text("non disponibili")
-        expect(page.locator("#dashMobileDriversCount")).to_have_text("—")
-        expect(page.locator("#dashMobileVehiclesCount")).to_have_text("—")
-        expect(page.locator("#dashMobileResources")).to_have_attribute("aria-busy", "false")
-        for selector in ("#dashMobileDriversCount", "#dashMobileVehiclesCount"):
-            label = page.locator(selector).locator("..").get_attribute("aria-label")
-            assert label and "non disponibile" in label, f"Stale accessible availability label: {label}"
+        expect(hint).to_contain_text("non disponibile")
         assert_no_overflow(page, "API error at 390px")
         capture(page, output / "api-error-390.png")
     finally:
         page.unroute("**/api/vehicles", fail_vehicles)
     page.evaluate("loadDashboardHome()")
-    expect(page.locator("#dashMobileAvailability")).to_have_attribute("data-status", "success")
+    expect(hint).to_contain_text("liberi")
 
 
 def main():

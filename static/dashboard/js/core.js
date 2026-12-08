@@ -3,11 +3,11 @@ function markAuthReady(){
   document.body.dataset.gfAuth = 'ready';
 }
 
-// Il gestionale sul telefono usa per ora l'interfaccia del computer (viewport fisso a 1440 px);
-// accesso e registrazione invece sono pensati per il telefono e usano la sua larghezza vera.
-function useAuthViewport(phone){
+// Accesso, registrazione e gestionale usano tutti la larghezza vera del telefono:
+// il gestionale ha la sua versione per smartphone (intestazione e menu in basso blu notte).
+function useAuthViewport(){
   const meta = document.querySelector('meta[name="viewport"]');
-  if(meta) meta.setAttribute('content', phone ? 'width=device-width, initial-scale=1' : 'width=1440');
+  if(meta) meta.setAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover');
 }
 
 function showGestionaleAfterLogin(isAdmin=false){
@@ -6348,15 +6348,7 @@ function mobileGoTabV62(tab){
   setTimeout(syncMobileShellV62, 60);
 }
 function syncMobileShellV62(){
-  try{
-    const active=document.querySelector('.tab:not(.hidden)')?.id?.replace(/^tab-/,'') || document.querySelector('.gf-sidebar__item[aria-current="page"]')?.dataset?.tab || 'dashboard';
-    const nav=document.getElementById('gfMobileBottomNavV62');
-    if(!nav) return;
-    nav.querySelectorAll('button').forEach(b=>b.removeAttribute('aria-current'));
-    const direct=nav.querySelector(`button[data-mobile-tab="${active}"]`);
-    if(direct) direct.setAttribute('aria-current','page');
-    else if(['giro','dashboard-scheduled','dashboard-completed'].includes(active)) nav.querySelector('button.main')?.setAttribute('aria-current','page');
-  }catch(e){ console.warn('syncMobileShellV62', e); }
+  try{ window.GFDashboardMobile?.syncNav(); }catch(e){ console.warn('syncMobileShellV62', e); }
 }
 // Sidebar: voci compatte fisse e gruppi aperti, senza barra di scorrimento. Il riquadro di upgrade ha una
 // sola versione, compatta: si nasconde solo se nemmeno quella entra.

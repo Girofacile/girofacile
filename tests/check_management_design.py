@@ -280,15 +280,15 @@ def main():
                     page.locator("#tab-dashboard .gf-panel__title:visible").first.click()
                     assert not page.locator("#notificationDropdown").is_visible()
                     interactions.append(f"{width}: notifications open, Escape and outside close")
-                # Su mobile il menu è la sidebar a scomparsa del layout base condiviso.
-                mobile_menu_button = page.get_by_role("button", name="Apri il menu", exact=True)
-                if mobile_menu_button.is_visible():
-                    mobile_menu_button.click()
-                    page.locator("#gf-shell-sidebar").wait_for(state="visible")
+                # Su telefono e tablet i gruppi del menu laterale si aprono dal menu blu in basso.
+                mobile_group = page.locator('#gfMobileBottomNavV62 [data-mobile-group="risorse"]')
+                if mobile_group.is_visible():
+                    mobile_group.click()
+                    page.locator("#gfMobileSheet").wait_for(state="visible")
                     page.screenshot(path=str(output / f"mobile-menu-{width}.png"), animations="disabled")
-                    page.locator('#gf-shell-sidebar [data-tab="depositi"]').click()
+                    page.locator("#gfMobileSheet .gf-list-item", has_text="Depositi").click()
+                    page.locator("#gfMobileSheet").wait_for(state="hidden")
                     assert page.locator("#tab-depositi").is_visible()
-                    assert page.locator("[data-gf-shell]").get_attribute("data-gf-shell-open") != "true"
                 if phase == "after":
                     page.evaluate("showTab('company')")
                     # Indirizzi vuoti: "Uguali alla sede aziendale" è attivo e i campi sono nascosti (come prima).
