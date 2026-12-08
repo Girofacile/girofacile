@@ -1659,6 +1659,62 @@ body[data-gf-surface] .gf-section-title{display:flex;align-items:center;justify-
 body[data-gf-surface] .gf-section-title h2{margin:0;font:var(--gf-weight-bold) var(--gf-font-lg)/var(--gf-line-height-tight) var(--gf-font-display)}
 
 /* =============================================================================================
+   Elenchi su telefono (approvati l'8 dicembre 2026, Ordini variante A).
+   Ricerca a pillola con i filtri dentro, riga di stati scorrevole, scheda ordine con selezione
+   rotonda e pulsante «+» fisso sopra il menu in basso. Si usano anche fuori dal telefono.
+   ============================================================================================= */
+/* Riga di stati scorrevole: pillole .gf-chip in una riga che si scorre di lato ---------------- */
+body[data-gf-surface] .gf-chip-scroll{display:flex;gap:var(--gf-space-2);overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(var(--gf-space-4) * -1);padding:0 var(--gf-space-4) var(--gf-space-1)}
+body[data-gf-surface] .gf-chip-scroll::-webkit-scrollbar{display:none}
+body[data-gf-surface] .gf-chip-scroll>.gf-chip{flex:none;scroll-snap-align:start;white-space:nowrap}
+
+/* Ricerca a pillola: lente, campo e pulsante dei filtri nello stesso contenitore -------------- */
+body[data-gf-surface] .gf-search-pill{display:flex;align-items:center;gap:var(--gf-space-2);min-height:var(--gf-control-touch);padding:0 var(--gf-space-1) 0 var(--gf-space-4);border:var(--gf-border);border-radius:var(--gf-radius-pill);background:var(--gf-color-surface);box-shadow:var(--gf-shadow-sm)}
+body[data-gf-surface] .gf-search-pill:focus-within{border-color:var(--gf-color-primary)}
+body[data-gf-surface] .gf-search-pill>svg{width:var(--gf-icon-size);height:var(--gf-icon-size);flex:none;fill:none;stroke:var(--gf-color-muted);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body[data-gf-surface] .gf-search-pill>input{flex:1;min-width:0;min-height:0;padding:0;border:0 !important;box-shadow:none !important;background:transparent;color:var(--gf-color-text);font:inherit;font-size:var(--gf-font-md);outline:0}
+body[data-gf-surface] .gf-search-pill>.gf-icon-button{position:relative;flex:none}
+/* Numero dei filtri attivi sul pulsante (data-count). */
+body[data-gf-surface] .gf-search-pill>.gf-icon-button[data-count]::after{content:attr(data-count);position:absolute;top:0;right:0;min-width:var(--gf-space-4);height:var(--gf-space-4);padding:0 var(--gf-space-1);border-radius:var(--gf-radius-pill);background:var(--gf-color-primary);color:var(--gf-color-on-primary);font-size:var(--gf-font-xs);line-height:var(--gf-space-4);text-align:center}
+
+/* Scheda ordine: selezione rotonda, iniziali del cliente, dati essenziali, stato --------------
+   La selezione è una casella vera (input) dentro .gf-order-card__check, seguita dal cerchio (span). */
+body[data-gf-surface] .gf-order-list{display:grid;gap:var(--gf-space-2);margin:0;padding:0;list-style:none}
+body[data-gf-surface] .gf-order-card{
+  display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:var(--gf-space-3);
+  padding:var(--gf-space-3) var(--gf-space-3) var(--gf-space-3) var(--gf-space-2);
+  border:var(--gf-border);border-radius:var(--gf-radius-lg);background:var(--gf-color-surface);box-shadow:var(--gf-shadow-sm);
+}
+body[data-gf-surface] .gf-order-card:not(:has(.gf-order-card__check)){grid-template-columns:auto minmax(0,1fr) auto;padding-left:var(--gf-space-3)}
+body[data-gf-surface] .gf-order-card[data-selected]{border-color:var(--gf-color-primary);background:var(--gf-color-info-bg)}
+body[data-gf-surface] .gf-order-card__check{position:relative;display:grid;place-items:center;width:var(--gf-control-touch);height:var(--gf-control-touch);cursor:pointer}
+body[data-gf-surface] .gf-order-card__check input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+body[data-gf-surface] .gf-order-card__check span{display:grid;place-items:center;width:var(--gf-space-6);height:var(--gf-space-6);border:var(--gf-border-width-strong) solid var(--gf-color-border-strong);border-radius:var(--gf-radius-circle);background:var(--gf-color-surface);pointer-events:none}
+body[data-gf-surface] .gf-order-card__check svg{width:var(--gf-space-4);height:var(--gf-space-4);fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+body[data-gf-surface] .gf-order-card__check input:checked+span{border-color:var(--gf-color-primary);background:var(--gf-color-primary);color:var(--gf-color-on-primary)}
+body[data-gf-surface] .gf-order-card__check input:checked+span svg{visibility:visible}
+body[data-gf-surface] .gf-order-card__check input:focus-visible+span{box-shadow:var(--gf-focus-ring)}
+body[data-gf-surface] .gf-order-card__check input:disabled{cursor:default}
+body[data-gf-surface] .gf-order-card__check input:disabled+span{opacity:.35}
+body[data-gf-surface] .gf-order-card__main{display:grid;gap:var(--gf-space-1);min-width:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+body[data-gf-surface] .gf-order-card__main strong{font-size:var(--gf-font-md);font-weight:var(--gf-weight-semibold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-gf-surface] .gf-order-card__main small{color:var(--gf-color-muted);font-size:var(--gf-font-sm);overflow-wrap:anywhere}
+body[data-gf-surface] .gf-order-card__tags{display:flex;flex-wrap:wrap;gap:var(--gf-space-1);margin-top:var(--gf-space-1)}
+body[data-gf-surface] .gf-order-card__side{display:grid;place-items:center}
+body[data-gf-surface] .gf-order-card__side>svg{width:var(--gf-icon-size);height:var(--gf-icon-size);fill:none;stroke:var(--gf-color-muted);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* Pulsante «+» fisso sopra il menu in basso: apre un pannello dal basso con le azioni ---------- */
+body[data-gf-surface] .gf-fab{
+  position:fixed;right:var(--gf-space-4);bottom:calc(var(--gf-bottom-nav-height) + var(--gf-space-4) + env(safe-area-inset-bottom,0px));z-index:var(--gf-z-menu);
+  display:inline-flex;align-items:center;gap:var(--gf-space-2);min-height:calc(var(--gf-control-touch) + var(--gf-space-2));padding:0 var(--gf-space-5);
+  border:0;border-radius:var(--gf-radius-pill);background:var(--gf-color-primary);box-shadow:var(--gf-shadow-md);
+  color:var(--gf-color-on-primary);font:var(--gf-weight-semibold) var(--gf-font-md) var(--gf-font-family);cursor:pointer;
+}
+body[data-gf-surface] .gf-fab:hover{background:var(--gf-color-primary-hover)}
+body[data-gf-surface] .gf-fab[hidden]{display:none}
+body[data-gf-surface] .gf-fab svg{width:var(--gf-space-6);height:var(--gf-space-6);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+
+/* =============================================================================================
    Pagine pubbliche in stile «sito moderno» (approvati il 17 novembre 2026, landing variante C).
    Comportamenti (comparsa, numeri che salgono, galleria, barra d'acquisto) in static/landing/landing.js.
    ============================================================================================= */

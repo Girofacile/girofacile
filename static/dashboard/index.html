@@ -32,8 +32,8 @@
 
 <!-- Shared GiroFacile design system; legacy sheets retain feature layout. -->
 <link rel="stylesheet" href="/static/design-system/theme.css?v=gf_tabella_scorrevole_20261125">
-<link rel="stylesheet" href="/static/design-system/components.css?v=gf_home_telefono_20261208">
-<link rel="stylesheet" href="/static/design-system/layout.css?v=gf_home_telefono_20261208">
+<link rel="stylesheet" href="/static/design-system/components.css?v=gf_ordini_telefono_20261208">
+<link rel="stylesheet" href="/static/design-system/layout.css?v=gf_ordini_telefono_20261208">
 <link rel="stylesheet" href="/static/design-system/workspace.css?v=gf_selection_20261016">
 <link rel="stylesheet" href="/static/design-system/portals.css?v=ds_20261007_reference_2">
 <script src="/static/design-system/design-system.js?v=gf_schede_2_20261108" defer></script>
@@ -44,7 +44,7 @@
 <link rel="stylesheet" href="/static/dashboard/css/dashboard-real-map.css?v=gf_route_detail_20261020b">
 <link rel="stylesheet" href="/static/dashboard/css/in-progress-reference.css?v=gf_selection_20261016">
 <link rel="stylesheet" href="/static/dashboard/css/company.css?v=gf_scala_20261101">
-<link rel="stylesheet" href="/static/dashboard/css/dashboard-mobile.css?v=gf_home_telefono_20261208">
+<link rel="stylesheet" href="/static/dashboard/css/dashboard-mobile.css?v=gf_ordini_telefono_20261208">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap">
 </head>
 <body class="gf-dashboard-page-active" data-gf-surface="workspace" data-gf-layout="base" data-gf-auth="checking">
@@ -577,6 +577,11 @@
       </section>
 
       <section id="tab-ordini" class="tab hidden gf-stack" data-gap="lg">
+        <!-- Telefono (variante A, 8/12/2026): ricerca a pillola, stati scorrevoli e schede; stessi filtri e stesse azioni del computer. -->
+        <div class="gf-phone-only" id="ordersMobileTools"><div class="gf-stack" data-gap="sm">
+          <div class="gf-search-pill" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M21 21l-5-5"/></svg><input id="ordersMobileSearch" type="search" maxlength="200" placeholder="Cerca ordine, cliente, indirizzo" aria-label="Cerca ordini" oninput="GFOrdersMobile.search(this.value)"><button type="button" class="gf-icon-button" id="ordersMobileFilters" aria-label="Filtri e ordinamento" aria-haspopup="dialog" onclick="GFOrdersMobile.openFilters()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16 M7 12h10 M10 18h4"/></svg></button></div>
+          <div class="gf-chip-scroll" id="ordersMobileStatus" role="group" aria-label="Stato degli ordini"></div>
+        </div></div>
         <div id="ordersMetrics" class="gf-stat-strip" data-icons="side" aria-label="Indicatori ordini"></div>
 
         <section class="gf-panel" aria-labelledby="ordersListTitle">
@@ -616,6 +621,7 @@
 
           </div>
 
+          <div class="gf-phone-only" id="ordersMobileList"></div>
           <div id="ordersResults"></div>
           <footer class="gf-panel__footer gf-cluster" data-justify="between">
             <span id="ordersMessage" class="gf-muted" role="status"></span>
@@ -634,6 +640,29 @@
           <button class="gf-button" data-variant="danger" data-size="sm" data-order-selection-action type="button" onclick="GFOrderPlanning.cancelSelected()">Elimina</button>
           <button id="ordersGoPlanning" class="gf-button" data-variant="primary" data-size="sm" type="button" onclick="GFOrderPlanning.go()">Vai alla pianificazione</button>
         </section>
+        <button type="button" class="gf-fab gf-phone-only" id="ordersMobileAdd" aria-haspopup="dialog" onclick="GFOrdersMobile.openAdd()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg>Aggiungi</button>
+        <div class="gf-overlay" data-position="bottom" id="ordersAddSheet" hidden onclick="if(event.target===this)GFOrdersMobile.close()">
+          <div class="gf-modal" data-sheet role="dialog" aria-modal="true" aria-labelledby="ordersAddSheetTitle">
+            <span class="gf-modal__handle" aria-hidden="true"></span>
+            <header class="gf-modal__header"><div><h3 class="gf-modal__title" id="ordersAddSheetTitle">Aggiungi ordini</h3><p class="gf-muted">Scegli come far arrivare gli ordini</p></div><button class="gf-icon-button" type="button" aria-label="Chiudi" onclick="GFOrdersMobile.close()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button></header>
+            <div class="gf-modal__body gf-list">
+              <button class="gf-list-item" type="button" id="ordersMobileNew" onclick="GFOrdersMobile.close();GFOrders.newOrder()"><span class="gf-resource-tile__icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></span><span class="gf-list-item__main"><strong>Nuovo ordine</strong><small>Scrivi destinatario, indirizzo e colli</small></span><span class="gf-muted" aria-hidden="true">›</span></button>
+              <button class="gf-list-item" type="button" id="ordersMobileImport" onclick="GFOrdersMobile.close();GFOrderImport.start()"><span class="gf-resource-tile__icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3 M7 8l5-5 5 5 M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></span><span class="gf-list-item__main"><strong>Importa file</strong><small>Excel o CSV in tre passaggi</small></span><span class="gf-muted" aria-hidden="true">›</span></button>
+              <button class="gf-list-item" type="button" onclick="GFOrdersMobile.close();showTab('ordini-collegamenti')"><span class="gf-resource-tile__icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span><span class="gf-list-item__main"><strong>Collega i tuoi ordini</strong><small>Ricevili in automatico dal gestionale</small></span><span class="gf-muted" aria-hidden="true">›</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="gf-overlay" data-position="bottom" id="ordersFilterSheet" hidden onclick="if(event.target===this)GFOrdersMobile.close()">
+          <div class="gf-modal" data-sheet role="dialog" aria-modal="true" aria-labelledby="ordersFilterSheetTitle">
+            <span class="gf-modal__handle" aria-hidden="true"></span>
+            <header class="gf-modal__header"><div><h3 class="gf-modal__title" id="ordersFilterSheetTitle">Filtri e ordinamento</h3></div><button class="gf-icon-button" type="button" aria-label="Chiudi" onclick="GFOrdersMobile.close()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"/></svg></button></header>
+            <div class="gf-modal__body gf-stack">
+              <div class="gf-field"><span class="gf-field__label" id="ordersSortSlotLabel">Ordina per</span><div id="ordersSortSlot"></div></div>
+              <div id="ordersFilterSlot"></div>
+              <button class="gf-button" data-variant="primary" type="button" id="ordersFilterSheetDone" onclick="GFOrdersMobile.close()">Mostra gli ordini</button>
+            </div>
+          </div>
+        </div>
       </section>
       <dialog id="orderModal" class="gf-modal" data-size="lg" aria-labelledby="orderModalTitle">
         <div id="orderModalContent" data-gf-modal-content></div>
@@ -1653,14 +1682,15 @@
 <script src="/static/dashboard/js/navigation.js?v=gf_pagina_in_alto_20261125"></script>
 <script src="/static/dashboard/js/history.js?v=gf_costo_pedaggi_20261125"></script>
 <script src="/static/password-strength.js?v=gf_password_al_focus_20261204"></script>
-<script src="/static/dashboard/js/collaborators.js?v=gf_home_telefono_20261208"></script>
-<script src="/static/dashboard/js/orders.js?v=gf_riga_seleziona_20261124"></script>
+<script src="/static/dashboard/js/collaborators.js?v=gf_ordini_telefono_20261208"></script>
+<script src="/static/dashboard/js/orders.js?v=gf_ordini_telefono_20261208"></script>
 <script src="/static/dashboard/js/order-import.js?v=gf_import_tollerante_20261125"></script>
 <script src="/static/dashboard/js/order-sources.js?v=gf_funzione_non_inclusa_20261118"></script>
 <script src="/static/dashboard/js/dashboard-real-map.js?v=gf_priority_hero_20261025"></script>
 <script src="/static/dashboard/js/in-progress-reference.js?v=gf_partenza_deposito_20261124"></script>
-<script src="/static/dashboard/js/core.js?v=gf_home_telefono_20261208"></script>
-<script src="/static/dashboard/js/dashboard-mobile.js?v=gf_home_telefono_20261208"></script>
+<script src="/static/dashboard/js/core.js?v=gf_ordini_telefono_20261208"></script>
+<script src="/static/dashboard/js/dashboard-mobile.js?v=gf_ordini_telefono_20261208"></script>
+<script src="/static/dashboard/js/orders-mobile.js?v=gf_ordini_telefono_20261208"></script>
 <script src="/static/dashboard/js/occasional-stops.js?v=gf_verifica_automatica_20261112"></script>
 <link rel="stylesheet" href="/static/dashboard/css/fleet-review.css?v=gf_suddivisione_20261025">
 <script src="/static/dashboard/js/fleet-review.js?v=gf_tabella_fermate_20261124"></script>

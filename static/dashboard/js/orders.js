@@ -93,6 +93,8 @@
     el('ordersPage').title=`Pagina ${page} di ${totalPages}`;
     el('ordersPrevious').disabled=page<=1;el('ordersNext').disabled=page*25>=last.total;
     for(const mode of ['table','cards'])el('ordersView-'+mode).setAttribute('aria-pressed',String(mode===view));
+    // Telefono: schede degli stessi ordini (solo presentazione, stessa selezione e stesso dettaglio).
+    window.GFOrdersMobile?.render(last,{statusBadge,display});
   }
   function fieldHtml(key,value){
     const label=fields[key], id='orderField-'+key;

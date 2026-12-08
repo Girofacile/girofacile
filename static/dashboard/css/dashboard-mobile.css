@@ -44,3 +44,44 @@ body[data-gf-surface="workspace"] .gf-dashboard-mobile-only{
     display:inline;
   }
 }
+
+/* Ordini su telefono (variante A, approvata l'8 dicembre 2026).
+   Sotto i 768 px: ricerca a pillola, stati scorrevoli, schede per giorno e «+ Aggiungi» fisso;
+   numeri, intestazione, barra degli strumenti e tabella del computer non si ripetono.
+   Ordinamento e filtri avanzati sono gli stessi campi, mostrati nel pannello dal basso. */
+body[data-gf-surface="workspace"] .gf-phone-only{
+  display:none;
+}
+@media (max-width:767px){
+  body[data-gf-surface="workspace"] #app .gf-phone-only:not([hidden]){
+    display:revert;
+  }
+  body[data-gf-surface="workspace"] #app .gf-fab.gf-phone-only:not([hidden]){
+    display:inline-flex;
+  }
+  body[data-gf-surface="workspace"] #app #tab-ordini>#ordersMetrics,
+  body[data-gf-surface="workspace"] #app #tab-ordini>.gf-panel>.gf-panel__header,
+  body[data-gf-surface="workspace"] #app #tab-ordini>.gf-panel>.gf-panel__body,
+  body[data-gf-surface="workspace"] #app #tab-ordini #ordersResults{
+    display:none;
+  }
+  body[data-gf-surface="workspace"] #app #tab-ordini>.gf-panel{
+    border:0;
+    background:transparent;
+    box-shadow:none;
+    overflow:visible;
+  }
+  body[data-gf-surface="workspace"] #app #tab-ordini>.gf-panel>.gf-panel__footer{
+    padding-inline:0;
+    border-top:0;
+    background:transparent;
+  }
+  /* Con ordini selezionati, la barra della selezione prende il posto di «+ Aggiungi». */
+  body[data-gf-surface="workspace"] #app #tab-ordini:has(#ordersSelection:not([hidden])) .gf-fab{
+    display:none;
+  }
+  /* Spazio in fondo per «+ Aggiungi», così l'ultima scheda non resta coperta. */
+  body[data-gf-surface="workspace"] #app #tab-ordini{
+    padding-bottom:calc(var(--gf-space-12) + var(--gf-space-8));
+  }
+}

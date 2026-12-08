@@ -101,7 +101,26 @@ def main():
                         page.locator('button.gf-sidebar__item[data-tab="ordini"]').click()
                     page.wait_for_function("document.getElementById('ordersMessage').textContent.includes('Nessun ordine')")
                     assert page.locator('#ordersVerifyAll').count()==0
-                    page.locator('#ordersNew').click()
+                    phone=width<768
+                    if phone:
+                        # Telefono (variante A, 8/12/2026): niente tabella né numeri del computer; ricerca,
+                        # stati scorrevoli, schede e «+ Aggiungi» che apre il pannello dal basso.
+                        for hidden in ('#ordersMetrics','#ordersResults','#ordersNew','#ordersSearch'):
+                            expect(page.locator(hidden)).to_be_hidden()
+                        expect(page.locator('#ordersMobileSearch')).to_be_visible()
+                        expect(page.locator('#ordersMobileList')).to_contain_text('Nessun ordine trovato')
+                        expect(page.locator('#ordersMobileStatus .gf-chip')).to_have_count(page.locator('#ordersStatus option').count())
+                        page.locator('#ordersMobileAdd').click()
+                        expect(page.locator('#ordersAddSheet')).to_be_visible()
+                        page.keyboard.press('Escape')
+                        expect(page.locator('#ordersAddSheet')).to_be_hidden()
+                        page.locator('#ordersMobileAdd').click()
+                        page.locator('#ordersMobileNew').click()
+                        expect(page.locator('#ordersAddSheet')).to_be_hidden()
+                    else:
+                        expect(page.locator('#ordersMobileTools')).to_be_hidden()
+                        expect(page.locator('#ordersMobileAdd')).to_be_hidden()
+                        page.locator('#ordersNew').click()
                     page.locator('#orderField-number').fill('ORD-001')
                     page.locator('#orderField-recipient_name').fill('Destinatario <script>test</script>')
                     page.locator('#orderField-street').fill('Via Roma')
@@ -135,8 +154,42 @@ def main():
                     page.locator('#orderModal [data-order-modal-close]').click()
                     page.locator('#orderModal').wait_for(state='hidden')
                     page.wait_for_function("document.getElementById('ordersResults').textContent.includes('ORD-001')")
-                    page.locator('#ordersView-cards').click()
-                    assert page.locator('#ordersResults article').count()==1
+                    if phone:
+                        card=page.locator('#ordersMobileList .gf-order-card')
+                        expect(card).to_have_count(1)
+                        expect(card).to_contain_text('ORD-001')
+                        expect(page.locator('#ordersMobileList .gf-section-title h2')).to_have_text('Oggi')
+                        assert card.locator('script').count()==0
+                        # La scheda apre lo stesso dettaglio del computer.
+                        card.locator('.gf-order-card__main').click()
+                        page.wait_for_function("document.getElementById('orderModalContent').textContent.includes('ORD-001')")
+                        page.locator('#orderModal [data-order-modal-close]').click()
+                        page.locator('#orderModal').wait_for(state='hidden')
+                        # Stato dalle pillole: scrive lo stesso filtro del computer.
+                        page.locator('#ordersMobileStatus .gf-chip',has_text='Annullato').click()
+                        expect(page.locator('#ordersStatus')).to_have_value('annullato')
+                        expect(page.locator('#ordersMobileStatus .gf-chip[aria-pressed="true"]')).to_contain_text('Annullato')
+                        expect(page.locator('#ordersMobileList')).to_contain_text('Nessun ordine trovato')
+                        page.locator('#ordersMobileStatus .gf-chip',has_text='Tutti').click()
+                        expect(card).to_have_count(1)
+                        # Filtri e ordinamento: i campi veri passano nel pannello dal basso e poi tornano al loro posto.
+                        page.locator('#ordersMobileFilters').click()
+                        expect(page.locator('#ordersFilterSheet')).to_be_visible()
+                        expect(page.locator('#ordersFilterSheet #ordersSort')).to_be_visible()
+                        expect(page.locator('#ordersFilterSheet #ordersSource')).to_be_visible()
+                        page.locator('#ordersSort').select_option('number')
+                        page.locator('#ordersFilterSheetDone').click()
+                        expect(page.locator('#ordersFilterSheet')).to_be_hidden()
+                        assert page.evaluate("document.getElementById('ordersSort').closest('#ordersFilterSheet')===null && document.getElementById('ordersFilterDrawer').classList.contains('hidden')")
+                        expect(page.locator('#ordersMobileFilters')).to_have_attribute('data-count','1')
+                        page.locator('#ordersMobileFilters').click()
+                        page.locator('#ordersSort').select_option('received_at')
+                        page.keyboard.press('Escape')
+                        expect(page.locator('#ordersFilterSheet')).to_be_hidden()
+                        expect(page.locator('#ordersMobileFilters')).not_to_have_attribute('data-count','1')
+                    else:
+                        page.locator('#ordersView-cards').click()
+                        assert page.locator('#ordersResults article').count()==1
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
                     page.screenshot(path=str(output/f'list-{width}.png'),full_page=True)
                     # A ready order can be selected, persisted and reopened at every viewport.
@@ -148,9 +201,14 @@ def main():
                     created=client.post('/api/orders',json={**order.original_payload,'number':'ORD-002','packages':3}).json()
                     second=db.get(Order,created['id']);second.status='pronto';second.address_verification=order.address_verification;db.commit()
                     page.evaluate('GFOrders.load()')
-                    page.locator('#ordersView-table').click()
+                    if not phone:page.locator('#ordersView-table').click()
+                    else:expect(page.locator('#ordersMobileList .gf-order-card')).to_have_count(2)
                     select_ready(page)
                     page.wait_for_function("document.getElementById('ordersSelectionCount').textContent.startsWith('2 ordini')")
+                    if phone:
+                        # Con la selezione aperta la barra prende il posto di «+ Aggiungi»; le schede sono evidenziate.
+                        expect(page.locator('#ordersMobileAdd')).to_be_hidden()
+                        expect(page.locator('#ordersMobileList .gf-order-card[data-selected]')).to_have_count(2)
                     # Anche partendo dal fondo dell'elenco, la pianificazione si apre dall'inizio della pagina.
                     page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
                     page.locator('#ordersGoPlanning').click()
@@ -223,9 +281,14 @@ def main():
                     page.wait_for_function("!document.getElementById('sidebarDraftsItem').classList.contains('gf-hidden')")  # voce "Giri in bozza" nella sidebar
                     assert client.get('/api/order-planning/selection').json()['order_ids']==[]
                     assert len(client.get('/api/planning-drafts').json()['drafts'])==1
-                    page.locator('#ordersSearch').fill('inesistente')
+                    page.locator('#ordersMobileSearch' if phone else '#ordersSearch').fill('inesistente')
                     page.wait_for_function("document.getElementById('ordersMessage').textContent.includes('Nessun ordine')")
-                    page.get_by_role('button',name='Collega i tuoi ordini',exact=True).click()
+                    if phone:
+                        assert page.locator('#ordersSearch').input_value()=='inesistente'
+                        page.locator('#ordersMobileAdd').click()
+                        page.locator('#ordersAddSheet .gf-list-item',has_text='Collega i tuoi ordini').click()
+                    else:
+                        page.get_by_role('button',name='Collega i tuoi ordini',exact=True).click()
                     assert page.locator('#tab-ordini-collegamenti').is_visible()
                     # Il file è il percorso principale, distinto dai collegamenti assistiti.
                     page.locator('#sourceFileOption').get_by_role('button',name='Carica un file',exact=True).click()
@@ -278,16 +341,16 @@ def main():
                     db.commit()
                     page.wait_for_function("document.getElementById('ordersSelectionCount').textContent.startsWith('0 ordini')")
                     page.evaluate('GFOrders.load()')
-                    page.locator('#ordersView-table').click()
+                    if not phone:page.locator('#ordersView-table').click()
                     # Un clic sulla riga (fuori da pulsanti e caselle) seleziona l'ordine, non apre i dettagli.
-                    page.locator('#ordersResults tr',has_text='IMPORT-001').locator('td[data-label="Ricevuto"]').click()
+                    (page.locator('#ordersMobileList .gf-order-card',has_text='IMPORT-001').locator('.gf-order-card__check') if phone else page.locator('#ordersResults tr',has_text='IMPORT-001').locator('td[data-label="Ricevuto"]')).click()
                     page.wait_for_function("document.getElementById('ordersSelectionCount').textContent.startsWith('1 ordine')")
                     # Uscendo da Ordini senza programmare la selezione si azzera; poi si riseleziona.
                     page.evaluate("showTab('clienti')")
                     page.wait_for_function("!GFOrderPlanning.selection().order_ids.length")
                     page.evaluate("showTab('ordini')")
                     page.wait_for_function("document.getElementById('ordersSelectionCount').textContent.startsWith('0 ordini')")
-                    page.locator('#ordersResults tr',has_text='IMPORT-001').locator('td[data-label="Ricevuto"]').click()
+                    (page.locator('#ordersMobileList .gf-order-card',has_text='IMPORT-001').locator('.gf-order-card__check') if phone else page.locator('#ordersResults tr',has_text='IMPORT-001').locator('td[data-label="Ricevuto"]')).click()
                     page.wait_for_function("document.getElementById('ordersSelectionCount').textContent.startsWith('1 ordine')")
                     assert not page.locator('#orderModal[open], dialog#orderModal[open]').count()
                     page.locator('#ordersGoPlanning').click()
