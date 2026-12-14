@@ -16,6 +16,7 @@
 <script src="/static/design-system/design-system.js?v=gf_schede_2_20261108" defer></script>
 <script src="/static/design-system/shell.js?v=gf_ingranaggio_20261114" defer></script>
 <script src="/static/admin/crm.js?v=crm_20261116" defer></script>
+<script src="/static/admin/emails.js?v=gf_email_20261214" defer></script>
 </head>
 <body data-gf-surface="admin" data-gf-layout="base">
 
@@ -31,6 +32,7 @@
         <p class="gf-sidebar__label">Gestione</p>
         <a class="gf-sidebar__item" href="#users" data-admin-nav="users" onclick="navigate('users');return false"><svg class="gf-sidebar__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1 M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M21 20v-1a4 4 0 0 0-3-3.9 M16 4.1a3.5 3.5 0 0 1 0 6.8"/></svg><span>Utenti</span></a>
         <a class="gf-sidebar__item" href="#tickets" data-admin-nav="tickets" onclick="navigate('tickets');return false"><svg class="gf-sidebar__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Ticket</span><span class="gf-sidebar__count gf-hidden" id="badge-tickets">0</span></a>
+        <a class="gf-sidebar__item" href="#email" data-admin-nav="email" onclick="navigate('email');return false"><svg class="gf-sidebar__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M22 6l-10 7L2 6"/></svg><span>Email</span></a>
         <a class="gf-sidebar__item" href="#errors" data-admin-nav="errors" onclick="navigate('errors');return false"><svg class="gf-sidebar__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z M12 9v4 M12 17h.01"/></svg><span>Errori sistema</span><span class="gf-sidebar__count gf-hidden" id="badge-errors">0</span></a>
         <a class="gf-sidebar__item" href="#revenue" data-admin-nav="revenue" onclick="navigate('revenue');return false"><svg class="gf-sidebar__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v22 M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span>Revenue</span></a>
         <a class="gf-sidebar__item" href="#api-costs" data-admin-nav="api-costs" onclick="navigate('api-costs');return false"><svg class="gf-sidebar__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m4 14V9m4 10V3m4 16v-7m4 7V7"/></svg><span>Costi API</span></a>
@@ -145,6 +147,100 @@
       </section>
     </section>
 
+    <!-- ===== EMAIL (14/12/2026): storico per utente, nuova email, automatiche, registro, gruppi e SMTP ===== -->
+    <section class="gf-stack gf-hidden" data-gap="lg" id="section-email" data-admin-section>
+      <div class="gf-stack" data-gap="lg" data-gf-form-tabs>
+        <div class="gf-tabs" role="tablist" aria-label="Sezioni email">
+          <button class="gf-button" data-variant="ghost" type="button" role="tab" data-gf-tab="users" aria-selected="true">Utenti</button>
+          <button class="gf-button" data-variant="ghost" type="button" role="tab" data-gf-tab="automatic" aria-selected="false" onclick="loadEmailOverview()">Automatiche</button>
+          <button class="gf-button" data-variant="ghost" type="button" role="tab" data-gf-tab="log" aria-selected="false" onclick="loadEmailLog(true)">Registro invii</button>
+          <button class="gf-button" data-variant="ghost" type="button" role="tab" data-gf-tab="group" aria-selected="false" data-email-send-only onclick="loadEmailComposeOptions()">Invio a gruppi</button>
+          <button class="gf-button" data-variant="ghost" type="button" role="tab" data-gf-tab="smtp" aria-selected="false" data-email-smtp-only>Impostazioni</button>
+        </div>
+
+        <div class="gf-grid" data-cols="3" data-gf-tab-panel="users">
+          <section class="gf-panel" aria-labelledby="email-users-title">
+            <header class="gf-panel__header"><h2 class="gf-panel__title" id="email-users-title">Utenti</h2><span class="gf-panel__meta" id="email-users-count"></span></header>
+            <div class="gf-panel__body gf-stack">
+              <label class="gf-field" for="email-user-search"><span class="gf-field__label">Cerca un utente registrato</span><input class="gf-input" id="email-user-search" type="search" placeholder="Nome, azienda, email o codice cliente" autocomplete="off" oninput="searchEmailUsers()"></label>
+              <div class="gf-list" id="email-user-list"></div>
+            </div>
+          </section>
+          <section class="gf-panel" aria-labelledby="email-history-title">
+            <header class="gf-panel__header"><h2 class="gf-panel__title" id="email-history-title">Storico</h2><span class="gf-panel__meta" id="email-history-count"></span></header>
+            <div class="gf-panel__body gf-stack" id="email-history"><div class="gf-empty"><p>Scegli un utente per vedere le email che ha ricevuto.</p></div></div>
+          </section>
+          <section class="gf-panel" aria-labelledby="email-compose-title">
+            <header class="gf-panel__header"><h2 class="gf-panel__title" id="email-compose-title">Nuova email</h2></header>
+            <div class="gf-panel__body gf-stack">
+              <label class="gf-field" for="email-to"><span class="gf-field__label">A</span><input class="gf-input" id="email-to" readonly placeholder="Scegli prima un utente"></label>
+              <label class="gf-field" for="email-preset"><span class="gf-field__label">Modello</span><select class="gf-select" id="email-preset" onchange="applyEmailPreset('email')"></select></label>
+              <label class="gf-field" for="email-subject"><span class="gf-field__label">Oggetto</span><input class="gf-input" id="email-subject" maxlength="200"></label>
+              <label class="gf-field" for="email-body"><span class="gf-field__label">Testo</span><textarea class="gf-textarea" id="email-body" rows="9"></textarea><span class="gf-field__hint">Lascia una riga vuota tra i paragrafi. Il testo entra nella grafica delle email GiroFacile.</span></label>
+              <div class="gf-cluster" data-email-send-only>
+                <button class="gf-button" data-variant="primary" type="button" id="email-send-btn" onclick="sendUserEmail(false)">Invia</button>
+                <button class="gf-button" data-variant="secondary" type="button" onclick="previewComposedEmail('email')">Anteprima</button>
+                <button class="gf-button" data-variant="ghost" type="button" onclick="sendUserEmail(true)">Invia una prova a me</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="gf-stack" data-gap="lg" data-gf-tab-panel="automatic" hidden>
+          <div class="gf-stat-strip" aria-label="Email negli ultimi 30 giorni" id="email-stats"></div>
+          <section class="gf-panel" aria-labelledby="email-auto-title">
+            <header class="gf-panel__header"><div><h2 class="gf-panel__title" id="email-auto-title">Email automatiche</h2><p class="gf-muted">Spegni quelle che non vuoi far partire. Recupero password, avvisi di sicurezza e inviti con il link di accesso restano sempre attivi.</p></div></header>
+            <div class="gf-table-wrap"><table class="gf-table" data-gf-responsive="cards"><thead><tr><th>Email</th><th>Quando parte</th><th>A chi</th><th>Inviate (30 giorni)</th><th>Attiva</th><th>Azioni</th></tr></thead><tbody id="email-auto-tbody"></tbody></table></div>
+          </section>
+        </div>
+
+        <div class="gf-stack" data-gap="lg" data-gf-tab-panel="log" hidden>
+          <form class="gf-filters" aria-label="Filtra registro email" onsubmit="return false">
+            <label class="gf-field" for="email-log-q"><span class="gf-field__label">Cerca</span><input class="gf-input" id="email-log-q" type="search" placeholder="Destinatario o oggetto" oninput="loadEmailLogSoon()"></label>
+            <label class="gf-field" for="email-log-kind"><span class="gf-field__label">Tipo</span><select class="gf-select" id="email-log-kind" onchange="loadEmailLog(true)"><option value="">Tutti i tipi</option><option value="automatic">Automatiche</option><option value="manual">Scritte da te</option><option value="test">Email di prova</option></select></label>
+            <label class="gf-field" for="email-log-status"><span class="gf-field__label">Esito</span><select class="gf-select" id="email-log-status" onchange="loadEmailLog(true)"><option value="">Tutti</option><option value="sent">Inviate</option><option value="failed">Non inviate</option><option value="skipped">Spente</option></select></label>
+            <div class="gf-filters__chips"><span class="gf-muted" id="email-log-count"></span></div>
+          </form>
+          <section class="gf-panel">
+            <div class="gf-table-wrap"><table class="gf-table" data-gf-responsive="cards"><thead><tr><th>Data</th><th>Destinatario</th><th>Tipo</th><th>Oggetto</th><th>Esito</th><th>Azioni</th></tr></thead><tbody id="email-log-tbody"></tbody></table></div>
+            <div class="gf-panel__footer gf-hidden" id="email-log-more"><button class="gf-button" data-variant="secondary" type="button" onclick="loadEmailLog(false)">Mostra altre</button></div>
+          </section>
+        </div>
+
+        <section class="gf-panel" aria-labelledby="email-group-title" data-gf-tab-panel="group" hidden>
+          <header class="gf-panel__header"><div><h2 class="gf-panel__title" id="email-group-title">Nuova email a più aziende</h2><p class="gf-muted">Solo comunicazioni di servizio. Puoi scrivere {azienda}: in ogni email diventa il nome dell’azienda che la riceve.</p></div></header>
+          <div class="gf-panel__body gf-stack">
+            <div class="gf-form-grid">
+              <label class="gf-field" for="email-group"><span class="gf-field__label">Destinatari</span><select class="gf-select" id="email-group"></select></label>
+              <label class="gf-field" for="email-group-preset"><span class="gf-field__label">Modello</span><select class="gf-select" id="email-group-preset" onchange="applyEmailPreset('email-group')"></select></label>
+              <label class="gf-field" data-span="full" for="email-group-subject"><span class="gf-field__label">Oggetto</span><input class="gf-input" id="email-group-subject" maxlength="200"></label>
+              <label class="gf-field" data-span="full" for="email-group-body"><span class="gf-field__label">Testo</span><textarea class="gf-textarea" id="email-group-body" rows="9"></textarea><span class="gf-field__hint">Lascia una riga vuota tra i paragrafi.</span></label>
+            </div>
+            <div class="gf-cluster">
+              <button class="gf-button" data-variant="primary" type="button" onclick="sendGroupEmail()">Invia al gruppo</button>
+              <button class="gf-button" data-variant="secondary" type="button" onclick="previewComposedEmail('email-group')">Anteprima</button>
+              <button class="gf-button" data-variant="ghost" type="button" onclick="sendGroupEmail(true)">Invia una prova a me</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="gf-stack" data-gap="lg" data-gf-tab-panel="smtp" hidden>
+          <section class="gf-panel" aria-labelledby="platformEmailTitle">
+        <header class="gf-panel__header"><div><h2 class="gf-panel__title" id="platformEmailTitle">Email di invio (SMTP)</h2><p class="gf-muted">Casella da cui partono inviti, recupero password e avvisi. Per IONOS: server smtp.ionos.it, porta 587.</p></div></header>
+        <div class="gf-panel__body gf-form-grid">
+          <label for="platform-smtp-host" class="gf-field"><span class="gf-field__label">Server SMTP</span><input id="platform-smtp-host" class="gf-input" placeholder="smtp.ionos.it" autocomplete="off"></label>
+          <label for="platform-smtp-port" class="gf-field"><span class="gf-field__label">Porta</span><input id="platform-smtp-port" class="gf-input" type="number" min="1" max="65535" placeholder="587"></label>
+          <label for="platform-smtp-user" class="gf-field"><span class="gf-field__label">Utente (indirizzo della casella)</span><input id="platform-smtp-user" class="gf-input" type="email" autocomplete="off"></label>
+          <label for="platform-smtp-password" class="gf-field"><span class="gf-field__label">Password della casella</span><input id="platform-smtp-password" class="gf-input" type="password" autocomplete="new-password"><span class="gf-field__hint">Lascia vuoto per non cambiarla.</span></label>
+          <label for="platform-smtp-from" class="gf-field"><span class="gf-field__label">Mittente</span><input id="platform-smtp-from" class="gf-input" type="email" placeholder="uguale all’utente"></label>
+          <label for="platform-smtp-from-name" class="gf-field"><span class="gf-field__label">Nome del mittente</span><input id="platform-smtp-from-name" class="gf-input" placeholder="GiroFacile"></label>
+          <div data-span="full" class="gf-field"><div class="gf-cluster"><button class="gf-button" data-variant="primary" type="button" onclick="savePlatformSettings()">Salva email</button><button class="gf-button" data-variant="secondary" type="button" onclick="sendPlatformTestEmail()">Invia email di prova</button></div><span class="gf-field__hint">La prova arriva all’«Email notifiche errori» impostata qui sopra.</span></div>
+        </div>
+      </section>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== ERRORI SISTEMA ===== -->
     <section class="gf-stack gf-hidden" data-gap="lg" id="section-errors" data-admin-section>
       <form class="gf-filters" aria-label="Filtra errori" onsubmit="return false">
@@ -252,18 +348,6 @@
             <label class="gf-field" for="platform-default-plan"><span class="gf-field__label">Piano default</span><select id="platform-default-plan" class="gf-select"><option value="starter">Starter</option><option value="business">Business</option><option value="pro">Pro</option></select></label>
           </div>
           <div><button class="gf-button" data-variant="primary" type="button" onclick="savePlatformSettings()">Salva impostazioni SaaS</button></div>
-        </div>
-      </section>
-      <section class="gf-panel" aria-labelledby="platformEmailTitle">
-        <header class="gf-panel__header"><div><h2 class="gf-panel__title" id="platformEmailTitle">Email di invio (SMTP)</h2><p class="gf-muted">Casella da cui partono inviti, recupero password e avvisi. Per IONOS: server smtp.ionos.it, porta 587.</p></div></header>
-        <div class="gf-panel__body gf-form-grid">
-          <label for="platform-smtp-host" class="gf-field"><span class="gf-field__label">Server SMTP</span><input id="platform-smtp-host" class="gf-input" placeholder="smtp.ionos.it" autocomplete="off"></label>
-          <label for="platform-smtp-port" class="gf-field"><span class="gf-field__label">Porta</span><input id="platform-smtp-port" class="gf-input" type="number" min="1" max="65535" placeholder="587"></label>
-          <label for="platform-smtp-user" class="gf-field"><span class="gf-field__label">Utente (indirizzo della casella)</span><input id="platform-smtp-user" class="gf-input" type="email" autocomplete="off"></label>
-          <label for="platform-smtp-password" class="gf-field"><span class="gf-field__label">Password della casella</span><input id="platform-smtp-password" class="gf-input" type="password" autocomplete="new-password"><span class="gf-field__hint">Lascia vuoto per non cambiarla.</span></label>
-          <label for="platform-smtp-from" class="gf-field"><span class="gf-field__label">Mittente</span><input id="platform-smtp-from" class="gf-input" type="email" placeholder="uguale all’utente"></label>
-          <label for="platform-smtp-from-name" class="gf-field"><span class="gf-field__label">Nome del mittente</span><input id="platform-smtp-from-name" class="gf-input" placeholder="GiroFacile"></label>
-          <div data-span="full" class="gf-field"><div class="gf-cluster"><button class="gf-button" data-variant="primary" type="button" onclick="savePlatformSettings()">Salva email</button><button class="gf-button" data-variant="secondary" type="button" onclick="sendPlatformTestEmail()">Invia email di prova</button></div><span class="gf-field__hint">La prova arriva all’«Email notifiche errori» impostata qui sopra.</span></div>
         </div>
       </section>
       <section class="gf-panel">
@@ -578,7 +662,7 @@ function badge(value, label){ return `<span class="gf-badge" data-status="${badg
 function pct5(value){ return Math.max(0, Math.min(100, Math.round(Number(value || 0) / 5) * 5)); }
 
 function adminCRMAllowed(){ return currentAdminMe?.role === 'superadmin' || currentAdminMe?.permissions?.crm_access === true; }
-const adminSectionPermissions={overview:'view_overview',users:'view_users',tickets:'view_tickets',errors:'view_errors',revenue:'view_revenue','api-costs':'view_revenue',platform:'manage_platform',collaborators:'manage_collaborators',server:'view_server_maintenance',profile:'manage_platform',activity:'view_activity'};
+const adminSectionPermissions={overview:'view_overview',users:'view_users',tickets:'view_tickets',email:'view_emails',errors:'view_errors',revenue:'view_revenue','api-costs':'view_revenue',platform:'manage_platform',collaborators:'manage_collaborators',server:'view_server_maintenance',profile:'manage_platform',activity:'view_activity'};
 function adminPermission(key){ return currentAdminMe?.role === 'superadmin' || currentAdminMe?.permissions?.all === true || currentAdminMe?.permissions?.[key] === true; }
 // ---- NAVIGATION ----
 function navigate(section) {
@@ -590,12 +674,13 @@ function navigate(section) {
     if (el.dataset.adminNav === section) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
   });
   document.querySelectorAll('[data-admin-section]').forEach(el => gfShow(el, el.id === `section-${section}`));
-  const titles = { crm: 'CRM commerciale', overview: 'Overview', users: 'Gestione Utenti', tickets: 'Ticket di Supporto', errors: 'Errori Sistema', revenue: 'Revenue & Abbonamenti', 'api-costs': 'Costi API', platform: 'Impostazioni SaaS', collaborators: 'Collaboratori', profile: 'Profilo Admin', activity: 'Registro attività', server: 'Server / Manutenzione' };
+  const titles = { crm: 'CRM commerciale', overview: 'Overview', users: 'Gestione Utenti', tickets: 'Ticket di Supporto', email: 'Email', errors: 'Errori Sistema', revenue: 'Revenue & Abbonamenti', 'api-costs': 'Costi API', platform: 'Impostazioni SaaS', collaborators: 'Collaboratori', profile: 'Profilo Admin', activity: 'Registro attività', server: 'Server / Manutenzione' };
   document.getElementById('page-title').textContent = titles[section] || section;
   if (section === 'crm') window.GFCRM?.open();
   if (section === 'overview') loadOverview();
   if (section === 'users') loadUsers();
   if (section === 'tickets') loadTickets();
+  if (section === 'email') loadEmailSection();
   if (section === 'errors') loadErrors();
   if (section === 'revenue') loadRevenue();
   if (section === 'api-costs') loadApiCosts();

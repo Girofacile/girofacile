@@ -202,7 +202,7 @@ def admin_test_email(payload: dict, db: Session = Depends(get_db), superadmin: d
     to_email = str(payload.get("to") or "").strip() or _setting_value(db, "error_notification_email", "") or smtp_config()["from"]
     if "@" not in to_email:
         raise HTTPException(400, "Indica l'indirizzo a cui mandare l'email di prova")
-    ok = _send(to_email, "GiroFacile · email di prova", "<p>Questa è un'email di prova inviata dal pannello Super Admin di GiroFacile.</p><p>Se la leggi, l'invio delle email funziona.</p>")
+    ok = _send(to_email, "GiroFacile · email di prova", "<p>Questa è un'email di prova inviata dal pannello Super Admin di GiroFacile.</p><p>Se la leggi, l'invio delle email funziona.</p>", kind="test", sent_by=superadmin.get("username"))
     if not ok:
         raise HTTPException(502, "Invio non riuscito: controlla server, porta, utente e password (dettagli in Errori sistema)")
     _activity(db, superadmin.get("username"), "platform_test_email", f"Email di prova inviata a {to_email}")

@@ -713,6 +713,26 @@ class ChatMessage(Base):
     read_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
+class EmailLog(Base):
+    """Registro di ogni email di GiroFacile (automatiche e scritte dal Super Admin).
+
+    Il testo si conserva solo per le email senza link personali o password (store_body):
+    serve per riaprirla e reinviarla. Gli inviti e il recupero password restano senza testo.
+    """
+    __tablename__ = "email_logs"
+    __table_args__ = (Index("ix_email_logs_to_created", "to_email", "created_at"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, index=True, nullable=False)
+    kind: Mapped[str] = mapped_column(String(60), index=True, nullable=False)
+    to_email: Mapped[str] = mapped_column(String(320), nullable=False)
+    subject: Mapped[str] = mapped_column(String(400), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), index=True, nullable=False)  # sent, failed, skipped
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True, nullable=True)
+    sent_by: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    html_body: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
 class SystemErrorLog(Base):
     """Errori tecnici da mostrare al Super Admin.
 

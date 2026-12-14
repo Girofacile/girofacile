@@ -108,19 +108,108 @@ def _log_email_failure(subject: str, to_email: str, reason: str, severity: str =
         _EMAIL_FAILURE_LOGGING = False
 
 
-def _send(to_email: str, subject: str, html_body: str) -> bool:
-    """Invia una email HTML. Ritorna True se ok, False se errore."""
+# Email automatiche mostrate nel Super Admin › Email. «locked»: non si spengono (sicurezza o link
+# di accesso). «store»: il testo si conserva nel registro per riaprirla e reinviarla; mai per le email
+# con link personali, codici o password.
+EMAIL_KINDS = {
+    "welcome": {"name": "Benvenuto", "when": "Subito dopo la registrazione", "to": "Azienda", "store": True},
+    "billing_notice": {"name": "Promemoria prova e abbonamento", "when": "Ogni mattina: prova in scadenza o finita, pagamento da completare, disdetta", "to": "Azienda", "store": True},
+    "ticket_resolved": {"name": "Ticket risolto", "when": "Quando chiudi un ticket con l’avviso all’utente", "to": "Azienda", "store": True},
+    "password_reset": {"name": "Reimposta password", "when": "Quando qualcuno chiede il recupero password", "to": "Chi la chiede", "locked": True},
+    "password_changed": {"name": "Password modificata", "when": "Dopo ogni cambio password", "to": "Titolare dell’account", "locked": True},
+    "collaborator_invitation": {"name": "Invito collaboratore", "when": "Quando l’azienda invita un collaboratore", "to": "Collaboratore", "locked": True},
+    "driver_invitation": {"name": "Invito autista", "when": "Quando l’azienda aggiunge o reinvita un autista", "to": "Autista", "locked": True},
+    "agent_invitation": {"name": "Invito agente", "when": "Quando l’azienda aggiunge o reinvita un agente", "to": "Agente", "locked": True},
+    "route_assigned": {"name": "Giro assegnato", "when": "Quando un giro viene assegnato a un autista", "to": "Autista"},
+    "new_registration": {"name": "Nuova registrazione", "when": "A ogni nuova azienda registrata", "to": "Tu", "store": True},
+    "new_paying_customer": {"name": "Nuovo cliente pagante", "when": "Al primo pagamento riuscito di un’azienda", "to": "Tu", "store": True},
+    "system_error": {"name": "Errore di sistema", "when": "A ogni errore tecnico grave", "to": "Tu", "store": True},
+    "admin_collaborator_invitation": {"name": "Invito collaboratore Super Admin", "when": "Quando aggiungi un collaboratore al pannello", "to": "Collaboratore Super Admin", "locked": True},
+}
+OTHER_KINDS = {"manual": "Scritta da te", "test": "Email di prova", "other": "Altro",
+               "route_reminder": "Promemoria giro", "trial_expiring": "Prova in scadenza"}
+DISABLED_SETTING = "email_disabled_kinds"
+
+
+def kind_label(kind: str) -> str:
+    return (EMAIL_KINDS.get(kind) or {}).get("name") or OTHER_KINDS.get(kind) or kind
+
+
+def disabled_kinds(db=None) -> set:
+    """Email automatiche spente dal Super Admin (mai quelle bloccate)."""
+    from .platform_settings import get_platform_setting
+    try:
+        if db is None:
+            from ..database import SessionLocal
+            with SessionLocal() as own:
+                raw = get_platform_setting(own, DISABLED_SETTING, "")
+        else:
+            raw = get_platform_setting(db, DISABLED_SETTING, "")
+    except Exception:
+        return set()
+    return {k for k in raw.split(",") if k in EMAIL_KINDS and not EMAIL_KINDS[k].get("locked")}
+
+
+# Anteprima: con capture_emails() attivo le email non partono e non finiscono nel registro.
+import contextvars
+from contextlib import contextmanager
+_CAPTURE: contextvars.ContextVar = contextvars.ContextVar("gf_email_capture", default=None)
+
+
+@contextmanager
+def capture_emails():
+    box = []
+    token = _CAPTURE.set(box)
+    try:
+        yield box
+    finally:
+        _CAPTURE.reset(token)
+
+
+def _log_email(to_email, subject, kind, status, error=None, user_id=None, sent_by=None, html_body=None):
+    """Una riga nel registro invii. Non deve mai far fallire l'invio."""
+    try:
+        from ..database import SessionLocal
+        from ..models import EmailLog
+        store = kind == "manual" or (EMAIL_KINDS.get(kind) or {}).get("store")
+        with SessionLocal() as db:
+            db.add(EmailLog(to_email=(to_email or "")[:320], subject=(subject or "")[:400], kind=kind, status=status,
+                            error=(error or None) and str(error)[:2000], user_id=user_id, sent_by=sent_by,
+                            html_body=html_body if store else None))
+            db.commit()
+    except Exception as exc:
+        _console(f"[EMAIL] Registro invii non aggiornato: {exc}")
+
+
+def _send(to_email: str, subject: str, html_body: str, kind: str = "other", user_id: int | None = None,
+          sent_by: str | None = None, reply_to: str | None = None) -> bool:
+    """Invia una email HTML. Ritorna True se ok (o spenta di proposito), False se errore."""
+    box = _CAPTURE.get()
+    if box is not None:
+        box.append({"to": to_email, "subject": subject, "html": html_body, "kind": kind})
+        return True
+    if kind in EMAIL_KINDS and kind in disabled_kinds():
+        _log_email(to_email, subject, kind, "skipped", "Email automatica spenta nel Super Admin", user_id, sent_by)
+        return True
+    ok, error = _deliver(to_email, subject, html_body, reply_to) if reply_to else _deliver(to_email, subject, html_body)
+    _log_email(to_email, subject, kind, "sent" if ok else "failed", error, user_id, sent_by, html_body)
+    return ok
+
+
+def _deliver(to_email: str, subject: str, html_body: str, reply_to: str | None = None):
     cfg = smtp_config()
     if not cfg["user"] or not cfg["password"]:
         reason = "Email non configurata: mancano utente o password SMTP (pannello Super Admin › Email)"
         _console(f"[EMAIL] {reason} — email a {to_email} non inviata")
         _log_email_failure(subject, to_email, reason, severity="critical")
-        return False
+        return False, reason
     try:
         msg = MIMEMultipart("alternative")
         msg["Subject"] = subject
         msg["From"] = f"{cfg['from_name']} <{cfg['from']}>"
         msg["To"] = to_email
+        if reply_to:
+            msg["Reply-To"] = reply_to
         msg.attach(MIMEText(html_body, "html", "utf-8"))
 
         with smtplib.SMTP(cfg["host"], cfg["port"], timeout=15) as server:
@@ -133,12 +222,12 @@ def _send(to_email: str, subject: str, html_body: str) -> bool:
         reason = f"Errore invio email: {e}"
         _console(f"[EMAIL] Errore invio a {to_email}: {e}")
         _log_email_failure(subject, to_email, reason, severity="critical")
-        return False
+        return False, reason
     _console(f"[EMAIL] Inviata a {to_email}: {subject}")
-    return True
+    return True, None
 
 
-def _base_template(content: str) -> str:
+def _base_template(content: str, footer_note: str = "Questa email è stata inviata automaticamente, non rispondere a questo messaggio.") -> str:
     return f"""
 <!DOCTYPE html>
 <html lang="it">
@@ -170,7 +259,7 @@ def _base_template(content: str) -> str:
   <div class="body">{content}</div>
   <div class="footer">
     © GiroFacile · <a href="https://girofacile.it" style="color:#2563eb">girofacile.it</a><br>
-    Questa email è stata inviata automaticamente, non rispondere a questo messaggio.
+    {footer_note}
   </div>
 </div>
 </body>
@@ -208,7 +297,7 @@ def send_route_assignment(
     <div class="warn">⚠️ Il link è personale e valido per 3 giorni. Non condividerlo con altri.</div>
     <p>Per qualsiasi problema contatta il responsabile del giro.</p>
     """
-    return _send(to_email, subject, _base_template(content))
+    return _send(to_email, subject, _base_template(content), kind="route_assigned")
 
 
 # -----------------------------------------------------------------------
@@ -234,7 +323,7 @@ def send_route_reminder(
     <a class="btn" href="{link_portale}">📱 Apri portale consegne</a>
     <p>Buon lavoro!</p>
     """
-    return _send(to_email, subject, _base_template(content))
+    return _send(to_email, subject, _base_template(content), kind="route_reminder")
 
 
 def send_new_paying_customer(
@@ -264,7 +353,7 @@ def send_new_paying_customer(
     </div>
     <a class="btn" href="{_links_base_url(APP_BASE_URL, "admin").rstrip('/')}/admin">Apri Super Admin</a>
     """
-    return _send(to_email, subject, _base_template(content))
+    return _send(to_email, subject, _base_template(content), kind="new_paying_customer")
 
 
 def send_new_company_registration(
@@ -290,7 +379,7 @@ def send_new_company_registration(
     </div>
     <a class="btn" href="{_links_base_url(APP_BASE_URL, "admin").rstrip('/')}/admin">Apri Super Admin</a>
     """
-    return _send(to_email, subject, _base_template(content))
+    return _send(to_email, subject, _base_template(content), kind="new_registration")
 
 
 # -----------------------------------------------------------------------
@@ -316,7 +405,7 @@ def send_welcome(
     <a class="btn" href="{app_url}">🚀 Accedi al gestionale</a>
     <p>Se hai domande o hai bisogno di supporto, rispondi a questa email o scrivici a <a href="mailto:info@girofacile.it">info@girofacile.it</a>.</p>
     """
-    return _send(to_email, subject, _base_template(content))
+    return _send(to_email, subject, _base_template(content), kind="welcome")
 
 
 # -----------------------------------------------------------------------
@@ -343,7 +432,7 @@ def send_trial_expiring(
     <a class="btn" href="{upgrade_url}">⬆️ Scegli il tuo piano</a>
     <p>Hai domande? Scrivici a <a href="mailto:info@girofacile.it">info@girofacile.it</a> — siamo felici di aiutarti.</p>
     """
-    return _send(to_email, subject, _base_template(content))
+    return _send(to_email, subject, _base_template(content), kind="trial_expiring")
 
 
 
@@ -375,7 +464,7 @@ def send_collaborator_invitation(
     <div class="warn">Non condividere questo link. Se è scaduto, chiedi all'azienda di inviarti un nuovo invito.</div>
     <p>Se non ti aspettavi questo invito, puoi ignorare l'email.</p>
     """
-    return _send(to_email, subject, _base_template(content))
+    return _send(to_email, subject, _base_template(content), kind="collaborator_invitation")
 
 
 def send_driver_invitation(
@@ -405,7 +494,7 @@ def send_driver_invitation(
     <p>Dopo il primo accesso potrai entrare dal portale autista usando email e password.</p>
     {f'<p>Link portale: <a href="{portal_url}">{portal_url}</a></p>' if portal_url else ''}
     """
-    return _send(to_email, subject, _base_template(content))
+    return _send(to_email, subject, _base_template(content), kind="driver_invitation")
 
 
 def send_driver_route_assigned(to_email, driver_name, company_name, route_name, data_giro, orario_partenza, n_consegne, km_totali, portal_url):
@@ -420,7 +509,7 @@ def send_driver_route_assigned(to_email, driver_name, company_name, route_name, 
       <div class="info-row"><span class="info-label">Fermate:</span><strong>{n_consegne} consegne · {km_totali:.1f} km</strong></div>
     </div>
     <a class="btn" href="{portal_url}">🚛 Visualizza nel portale autista</a>"""
-    return _send(to_email, subject, _base_template(content))
+    return _send(to_email, subject, _base_template(content), kind="route_assigned")
 
 
 def send_driver_route_reminder(to_email, driver_name, route_name, data_giro, orario_partenza, n_consegne, portal_url):
@@ -434,7 +523,7 @@ def send_driver_route_reminder(to_email, driver_name, route_name, data_giro, ora
     </div>
     <a class="btn" href="{portal_url}">🚛 Apri portale autista</a>
     <p>Buon lavoro!</p>"""
-    return _send(to_email, subject, _base_template(content))
+    return _send(to_email, subject, _base_template(content), kind="route_reminder")
 
 
 def send_password_reset(
@@ -457,7 +546,7 @@ def send_password_reset(
     <div class="warn">Se non hai richiesto tu questa operazione, puoi ignorare questa email.</div>
     <p>Puoi sempre accedere dal dominio ufficiale: <a href="{_links_base_url(APP_BASE_URL, "app")}">{_links_base_url(APP_BASE_URL, "app")}</a></p>
     """
-    return _send(to_email, subject, _base_template(content))
+    return _send(to_email, subject, _base_template(content), kind="password_reset")
 
 
 def send_password_changed_notice(to_email: str, display_name: str) -> bool:
@@ -472,7 +561,7 @@ def send_password_changed_notice(to_email: str, display_name: str) -> bool:
     <div class="warn">Se non sei stato tu a modificare la password, vai subito alla pagina di accesso e usa “Password dimenticata?” per reimpostarla.</div>
     <p>Accedi solo dal dominio ufficiale: <a href="{_links_base_url(APP_BASE_URL, "app")}">{_links_base_url(APP_BASE_URL, "app")}</a></p>
     """
-    return _send(to_email, subject, _base_template(content))
+    return _send(to_email, subject, _base_template(content), kind="password_changed")
 
 
 def send_agent_invitation(
@@ -502,7 +591,7 @@ def send_agent_invitation(
     <p>Dopo il primo accesso potrai entrare dal portale agente usando email e password.</p>
     {f'<p>Link portale: <a href="{portal_url}">{portal_url}</a></p>' if portal_url else ''}
     """
-    return _send(to_email, subject, _base_template(content))
+    return _send(to_email, subject, _base_template(content), kind="agent_invitation")
 
 
 def send_system_error_alert(to_email: str, error_payload: dict) -> bool:
@@ -530,7 +619,7 @@ def send_system_error_alert(to_email: str, error_payload: dict) -> bool:
     <p><strong>Dettagli tecnici:</strong></p>
     <pre style="white-space:pre-wrap;background:#111827;color:#e5e7eb;border-radius:10px;padding:12px;font-size:12px;line-height:1.45;">{esc(details)}</pre>
     """
-    return _send(to_email, subject, _base_template(content))
+    return _send(to_email, subject, _base_template(content), kind="system_error")
 
 
 
@@ -551,7 +640,7 @@ def send_ticket_resolved(to_email: str, ticket_payload: dict) -> bool:
     <p><strong>Nota assistenza:</strong><br>{esc(ticket_payload.get('admin_note') or 'Il problema è stato risolto dal supporto GiroFacile.')}</p>
     <p>Puoi tornare a usare il gestionale normalmente. Se il problema dovesse ripresentarsi, apri un nuovo ticket dal menu Supporto.</p>
     """
-    return _send(to_email, subject, _base_template(content))
+    return _send(to_email, subject, _base_template(content), kind="ticket_resolved")
 
 
 def send_superadmin_collaborator_invitation(
@@ -576,4 +665,4 @@ def send_superadmin_collaborator_invitation(
     <a class="btn" href="{login_url}">Accedi al portale Super Admin</a>
     <div class="warn">Per sicurezza conserva queste credenziali con attenzione. Il Super Admin può disattivare o modificare i tuoi permessi in qualsiasi momento.</div>
     """
-    return _send(to_email, subject, _base_template(content))
+    return _send(to_email, subject, _base_template(content), kind="admin_collaborator_invitation")

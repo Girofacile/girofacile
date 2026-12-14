@@ -54,7 +54,7 @@ def send_due_notices(db, send=False):
         prefix = "[PROVA] " if user.billing_source == "stripe_test" else ""
         address = user.company_email or user.email
         body = f'<p>{escape(message)}</p><p><a href="{escape(_links_base_url(APP_BASE_URL, "app"), quote=True)}/dashboard">Apri GiroFacile</a></p>'
-        if address and _send(address, prefix + subject, _base_template(body)):
+        if address and _send(address, prefix + subject, _base_template(body), kind="billing_notice", user_id=user.id):
             db.add(BillingNotice(user_id=user.id, notice_key=key))
             result["sent"] += 1
         else:

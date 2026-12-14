@@ -27,7 +27,7 @@ def test_invitation_email_escapes_content_and_preserves_transport_result(
 
     sent = []
 
-    def capture(to_email, subject, html_body):
+    def capture(to_email, subject, html_body, **kw):
         sent.append((to_email, subject, html_body))
         return transport_result
 

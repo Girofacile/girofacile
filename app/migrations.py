@@ -336,6 +336,12 @@ def run_migrations(engine):
                             conn.execute(text('UPDATE delivery_statuses SET note_scritta_il = NULL '
                                               'WHERE note_scritta_il = :value'), {'value': synthetic})
                     conn.execute(text('INSERT INTO schema_migrations (version, applied_at) VALUES (:v, :now)'), {'v': '20261118_03', 'now': utc_now()})
+            if '20261214_01' not in applied:
+                # Sezione Email del Super Admin: registro di ogni invio.
+                from .models import EmailLog
+                with engine.begin() as conn:
+                    EmailLog.__table__.create(conn, checkfirst=True)
+                    conn.execute(text('INSERT INTO schema_migrations (version, applied_at) VALUES (:v, :now)'), {'v': '20261214_01', 'now': utc_now()})
         finally:
             if postgres:
                 lock.execute(text('SELECT pg_advisory_unlock(:key)'), {'key': LOCK_ID})

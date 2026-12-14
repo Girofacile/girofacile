@@ -277,7 +277,7 @@ def test_notifications_are_deduplicated(billing_env, monkeypatch):
     from app.services import billing_notices
     _,db,user,*_=billing_env
     user.plan_status='trial';user.trial_ends_at=utc_now()+timedelta(days=2);user.email='test@example.test';db.commit()
-    sent=[];monkeypatch.setattr(billing_notices,'_send',lambda *args:sent.append(args) or True)
+    sent=[];monkeypatch.setattr(billing_notices,'_send',lambda *args,**kw:sent.append(args) or True)
     assert billing_notices.send_due_notices(db,send=False)['sent']==0
     assert not sent
     billing_notices.send_due_notices(db,send=True)

@@ -34,6 +34,8 @@ COLLABORATOR_PERMISSIONS = {
     "manage_tickets": "Aggiornare e chiudere ticket",
     "view_errors": "Vedere errori sistema",
     "manage_errors": "Aggiornare stato errori",
+    "view_emails": "Vedere le email inviate",
+    "send_emails": "Scrivere email e attivare o spegnere le automatiche",
     "view_revenue": "Vedere revenue, abbonamenti e consumi API",
     "view_activity": "Vedere registro attività",
     "manage_platform": "Modificare impostazioni SaaS",

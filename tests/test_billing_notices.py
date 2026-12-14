@@ -12,7 +12,7 @@ def notices(env, monkeypatch):
     from app.services import billing_notices
     _, db, user, other, *_ = env
     sent = []
-    monkeypatch.setattr(billing_notices, '_send', lambda to, subject, body: sent.append((to, subject, body)) or True)
+    monkeypatch.setattr(billing_notices, '_send', lambda to, subject, body, **kw: sent.append((to, subject, body)) or True)
     for company, mail in ((user, 'titolare@example.test'), (other, 'altra@example.test')):
         company.email = mail
         company.plan_status = 'active'
@@ -65,8 +65,8 @@ def test_failed_send_is_retried_next_day(notices, monkeypatch):
     user.plan_status = 'trial'
     user.trial_ends_at = utc_now() + timedelta(days=1)
     db.commit()
-    monkeypatch.setattr(billing_notices, '_send', lambda *a: False)
+    monkeypatch.setattr(billing_notices, '_send', lambda *a, **kw: False)
     assert billing_notices.send_due_notices(db, send=True)['failed'] == 1
-    monkeypatch.setattr(billing_notices, '_send', lambda to, subject, body: sent.append(to) or True)
+    monkeypatch.setattr(billing_notices, '_send', lambda to, subject, body, **kw: sent.append(to) or True)
     assert billing_notices.send_due_notices(db, send=True)['sent'] == 1
     assert sent == ['titolare@example.test']
