@@ -121,3 +121,29 @@ def test_manual_email_replies_go_to_support(panel, monkeypatch):
     monkeypatch.setattr(email, "_deliver", lambda to, subject, html, reply_to=None: seen.append(reply_to) or (True, None))
     client.post("/api/admin/emails/send", json={"user_id": owner.id, "subject": "Ciao", "body": "Testo"})
     assert seen == ["info@girofacile.it"]
+
+
+def test_history_rebuilt_from_existing_data(panel):
+    from datetime import datetime
+    from app.models import BillingNotice, EmailLog, SupportTicket, SystemErrorLog
+    from app.services.email_history import RECONSTRUCTED, backfill_email_history
+    client, db, owner, other, delivered = panel
+    owner.created_at = datetime(2026, 12, 7, 13, 35)
+    owner.email, other.email = "andrea@example.com", "altro@example.com"
+    db.add(BillingNotice(user_id=owner.id, notice_key="cancel:2026-12-18", sent_at=datetime(2026, 11, 19, 8)))
+    db.add(SupportTicket(user_id=owner.id, email=owner.email, tipo="altro", oggetto="x", messaggio="y", status="chiuso",
+                         resolved_email_sent=True, updated_at=datetime(2026, 11, 20)))
+    db.add(SystemErrorLog(method="SMTP", error_type="SMTPConfigurationError", error_message="Credenziali non valide",
+                          technical_details=f"Destinatario: {other.email}\nOggetto: 🎉 Benvenuto in GiroFacile\n",
+                          severity="critical", status="new", created_at=other.created_at))
+    db.commit()
+    added = backfill_email_history(db)
+    assert added and backfill_email_history(db) == 0
+    rows = db.query(EmailLog).filter(EmailLog.sent_by == RECONSTRUCTED).all()
+    mine = {(r.kind, r.status) for r in rows if r.user_id == owner.id}
+    assert {("welcome", "sent"), ("billing_notice", "sent"), ("ticket_resolved", "sent")} <= mine
+    # Il benvenuto fallito non diventa «inviato»: resta solo l'errore registrato
+    theirs = [(r.kind, r.status) for r in rows if r.to_email == other.email.lower()]
+    assert ("welcome", "failed") in theirs and ("welcome", "sent") not in theirs
+    history = client.get(f"/api/admin/emails/users/{owner.id}").json()["history"]
+    assert any(h["reconstructed"] and h["kind"] == "welcome" for h in history)

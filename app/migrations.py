@@ -342,6 +342,14 @@ def run_migrations(engine):
                 with engine.begin() as conn:
                     EmailLog.__table__.create(conn, checkfirst=True)
                     conn.execute(text('INSERT INTO schema_migrations (version, applied_at) VALUES (:v, :now)'), {'v': '20261214_01', 'now': utc_now()})
+            if '20261214_02' not in applied:
+                # Registro email: storico precedente ricostruito dai dati già salvati.
+                from sqlalchemy.orm import Session as _Session
+                from .services.email_history import backfill_email_history
+                with _Session(engine) as session:
+                    backfill_email_history(session)
+                with engine.begin() as conn:
+                    conn.execute(text('INSERT INTO schema_migrations (version, applied_at) VALUES (:v, :now)'), {'v': '20261214_02', 'now': utc_now()})
         finally:
             if postgres:
                 lock.execute(text('SELECT pg_advisory_unlock(:key)'), {'key': LOCK_ID})

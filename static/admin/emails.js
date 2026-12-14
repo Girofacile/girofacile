@@ -57,7 +57,7 @@
           <div class="gf-details__item"><dt>Email</dt><dd>${escapeHtml(u.addresses.join(', ') || '—')}</dd></div>
           <div class="gf-details__item"><dt>Piano</dt><dd>${planLabel(u)}${trial}</dd></div></dl>`
         + (rows.length ? `<ul class="gf-list">${rows.map(r => `<li class="gf-list-item"><div class="gf-list-item__main"><strong>${escapeHtml(r.subject)}</strong>
-            <small>${fmtDateTime(r.created_at)} · ${escapeHtml(r.automatic ? 'Automatica · ' + r.kind_label : r.kind_label)}${r.sent_by ? ' · ' + escapeHtml(r.sent_by) : ''} · ${escapeHtml(r.to)}</small></div>
+            <small>${fmtDateTime(r.created_at)} · ${escapeHtml(r.automatic ? 'Automatica · ' + r.kind_label : r.kind_label)}${r.sent_by && !r.reconstructed ? ' · ' + escapeHtml(r.sent_by) : ''} · ${escapeHtml(r.to)}${r.reconstructed ? ' · ricostruita prima del registro' : ''}</small></div>
             <div class="gf-cluster">${statusBadge(r)}${r.has_body ? `<button class="gf-button" data-variant="ghost" data-size="sm" type="button" data-email-open="${r.id}">Apri</button>` : ''}</div></li>`).join('')}</ul>`
           : '<div class="gf-empty"><p>Nessuna email inviata a questo utente finora.</p></div>');
       $('email-to').value = `${u.company_name} · ${u.email || 'senza email'}`;
@@ -186,7 +186,7 @@
       if(!data) return;
       const html = data.items.map(r => `<tr>
           <td data-label="Data">${fmtDateTime(r.created_at)}</td><td data-label="Destinatario">${escapeHtml(r.to)}</td>
-          <td data-label="Tipo">${escapeHtml(r.kind_label)}</td><td data-label="Oggetto">${escapeHtml(r.subject)}</td>
+          <td data-label="Tipo">${escapeHtml(r.kind_label)}${r.reconstructed ? '<br><small class="gf-muted">ricostruita prima del registro</small>' : ''}</td><td data-label="Oggetto">${escapeHtml(r.subject)}</td>
           <td data-label="Esito">${statusBadge(r)}</td>
           <td data-label="Azioni"><div class="gf-cluster">${r.has_body ? `<button class="gf-button" data-variant="ghost" data-size="sm" type="button" data-email-open="${r.id}">Apri</button>` : ''}
             ${r.status === 'failed' && r.has_body && canSend() ? `<button class="gf-button" data-variant="secondary" data-size="sm" type="button" data-email-resend="${r.id}">Reinvia</button>` : ''}

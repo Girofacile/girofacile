@@ -11,6 +11,7 @@ from ..core.dependencies import require_superadmin, is_admin_user
 from ..database import get_db
 from ..models import EmailLog, User
 from ..services import email as mail
+from ..services.email_history import RECONSTRUCTED
 from ..services.platform_settings import set_platform_setting
 from .admin_helpers import _activity, _require_perm, _setting_value
 
@@ -113,7 +114,8 @@ def _row(r: EmailLog) -> dict:
     return {"id": r.id, "created_at": r.created_at.isoformat() if r.created_at else None, "kind": r.kind,
             "kind_label": mail.kind_label(r.kind), "automatic": r.kind in mail.EMAIL_KINDS, "to": r.to_email,
             "subject": r.subject, "status": r.status, "status_label": STATUS_LABELS.get(r.status, r.status),
-            "error": r.error, "user_id": r.user_id, "sent_by": r.sent_by, "has_body": bool(r.html_body)}
+            "error": r.error, "user_id": r.user_id, "sent_by": r.sent_by, "has_body": bool(r.html_body),
+            "reconstructed": r.sent_by == RECONSTRUCTED}
 
 
 @router.get("/log")
