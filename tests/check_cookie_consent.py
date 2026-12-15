@@ -110,8 +110,41 @@ def main():
             page.wait_for_timeout(200)
             assert not page.locator("#gfConsentBanner").count(), "finestra ripetuta dopo la scelta"
             context.close()
+            # Casella facoltativa dell'iscrizione (15/12/2026): presente e non spuntata; con i cookie rifiutati
+            # e la casella spuntata parte solo la visita dopo l'iscrizione, con il codice condiviso col server.
+            context = browser.new_context(viewport={"width": width, "height": 900})
+            context.route("**/*", serve)
+            meta = []
+            context.on("request", lambda r: meta.append(r.url) if "facebook" in r.url or "googletagmanager" in r.url else None)
+            page = context.new_page()
+            page.goto(BASE + "/static/dashboard/index.html")
+            page.evaluate("localStorage.setItem('gf_cookie_consent', 'rejected')")
+            page.evaluate("toggleSignup(true)")
+            box = page.locator("#signupMetaConsent")
+            box.wait_for(state="visible")
+            assert not box.is_checked(), "casella già spuntata"
+            assert "Acconsento a comunicare a Meta la mia iscrizione" in page.locator("label[for=signupMetaConsent]").inner_text()
+            page.locator("label[for=signupMetaConsent]").scroll_into_view_if_needed()
+            page.screenshot(path=str(OUTPUT / f"casella-meta-{width}.png"))
+            assert page.evaluate("GFMarketing.track('CompleteRegistration', {}, {allow: false})") is False and not meta
+            page.evaluate("GFMarketing.rememberSignup('evt-senza', false)")
+            page.goto(BASE + "/static/dashboard/index.html?registrazione=ok")
+            page.wait_for_timeout(400)
+            assert not meta, "pixel senza consenso"
+            assert page.evaluate("GFMarketing.track('CompleteRegistration', {}, {allow: true, eventID: 'evt-42'})") is True
+            assert page.evaluate("fbq.queue.some(c => c[0] === 'track' && c[1] === 'CompleteRegistration' && c[3] && c[3].eventID === 'evt-42')")
+            meta.clear()
+            page.evaluate("GFMarketing.rememberSignup('evt-42', true)")
+            page.goto(BASE + "/static/dashboard/index.html?registrazione=ok")
+            page.wait_for_timeout(400)
+            assert any("fbevents.js" in url for url in meta), meta
+            assert not any("googletagmanager" in url for url in meta), "Google Ads con i cookie rifiutati"
+            assert page.evaluate("fbq.queue.some(c => c[0] === 'track' && c[1] === 'PageView' && c[3] && c[3].eventID === 'evt-42')")
+            assert page.evaluate("sessionStorage.getItem('gf_meta_signup_event') === null && sessionStorage.getItem('gf_meta_signup_consent') === null")
+            page.wait_for_function("!location.search.includes('registrazione')", timeout=4000)
+            context.close()
         browser.close()
-    print("PASS: consenso cookie a 390/1440 — finestra in fondo bloccante, Rifiuta senza pixel, Accetta con pixel e Google Ads, area riservata senza banner, finestra all'apertura della registrazione")
+    print("PASS: consenso cookie a 390/1440 — finestra in fondo bloccante, Rifiuta senza pixel, Accetta con pixel e Google Ads, area riservata senza banner, finestra all'apertura della registrazione, casella Meta dell'iscrizione")
 
 
 if __name__ == "__main__":

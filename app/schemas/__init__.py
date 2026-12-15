@@ -96,6 +96,13 @@ class SignupIn(BaseModel):
     has_refrigerated_goods: bool = False
     has_ztl: bool = False
     needs_tail_lift: bool = False
+    # Casella facoltativa (15/12/2026): consenso a comunicare a Meta l'avvenuta iscrizione.
+    # event_id lega l'evento del browser a quello del server (Meta li conta una volta sola);
+    # fbc/fbp sono gli identificativi del clic sull'annuncio, inviati solo con il consenso.
+    meta_signup_consent: bool = False
+    meta_event_id: Optional[str] = None
+    meta_fbc: Optional[str] = None
+    meta_fbp: Optional[str] = None
 
 class DepositIn(BaseModel):
     nome: RequiredName = Field(max_length=200)

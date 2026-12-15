@@ -43,4 +43,16 @@
       sync();
     });
   });
+
+  /* Clic su un annuncio Meta (?fbclid=… nell'indirizzo): il codice passa nel link all'iscrizione, così con la
+     casella del consenso spuntata Meta collega l'iscrizione all'annuncio (15/12/2026). Non si salva nulla. */
+  const fbclid = new URLSearchParams(location.search).get('fbclid');
+  if (fbclid) document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[href*="/login"]');
+    if (!link) return;
+    const url = new URL(link.getAttribute('href'), location.href);
+    if (url.pathname !== '/login' || url.searchParams.has('fbclid')) return;
+    url.searchParams.set('fbclid', fbclid.slice(0, 400));
+    link.setAttribute('href', url.origin === location.origin ? url.pathname + url.search + url.hash : url.href);
+  }, true);
 })();

@@ -5,6 +5,13 @@ Da qui in avanti le modifiche si annotano in questo file, la più recente in alt
 
 ## Verso la V1
 
+- Iscrizione comunicata a Meta con il consenso: nel modulo di iscrizione una casella facoltativa, non spuntata,
+  «Acconsento a comunicare a Meta la mia iscrizione, per misurare le pubblicità di GiroFacile». Chi la spunta, anche
+  se ha rifiutato i cookie, manda a Meta solo l'iscrizione (pixel sulla pagina dopo l'iscrizione, senza Google Ads);
+  il server la invia anche con l'API Conversioni di Meta (email solo come impronta SHA-256, stesso event_id del
+  browser per non contarla due volte), attiva quando sul server c'è `META_CAPI_TOKEN`. La data del consenso si salva
+  nell'account (`users.meta_signup_consent_at`, migrazione 20261215_01). Il codice del clic sull'annuncio (fbclid)
+  passa dalla landing al link di iscrizione. Privacy Policy (sezione 5-bis) e Cookie Policy aggiornate.
 - Pagina «Chi siamo» (`/chi-siamo`): come è nato GiroFacile, i due valori (italiano, costruito con chi lo usa) e il
   pulsante di prova. Il link «Chi siamo» nel piè di pagina della landing porta qui invece che alla mail.
 - Consenso cookie all'iscrizione: se non c'è ancora una scelta, la finestra dei cookie compare appena si apre la

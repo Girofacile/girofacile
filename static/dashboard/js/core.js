@@ -1634,6 +1634,16 @@ async function confirmPasswordReset(){
     setTimeout(()=>{ window.location.href = "/login"; }, 900);
   }catch(e){ alert(e.message); }
 }
+// Dati per Meta dell'iscrizione: consenso della casella, codice dell'evento e, solo con il consenso,
+// il clic sull'annuncio (fbclid portato dalla landing nell'indirizzo) e il cookie _fbp del pixel, se c'è.
+function signupMetaData(){
+  const consent = !!document.getElementById("signupMetaConsent")?.checked;
+  const eventId = (window.crypto?.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2))).slice(0, 60);
+  const fbclid = new URLSearchParams(window.location.search).get("fbclid");
+  const fbc = fbclid ? `fb.1.${Date.now()}.${fbclid.slice(0, 400)}` : null;
+  const fbp = (document.cookie.match(/(?:^|;\s*)_fbp=([^;]+)/) || [])[1] || null;
+  return {consent, eventId, fbc, fbp};
+}
 async function signup(){
   try{
     if(!validateSignup()) return;
@@ -1641,7 +1651,13 @@ async function signup(){
     const place = signupAddressChoice || {};
     const createBtn = document.getElementById("signupCreateBtn");
     if(createBtn){ createBtn.disabled = true; createBtn.textContent = "Creazione account..."; }
+    // Casella facoltativa «Acconsento a comunicare a Meta la mia iscrizione» (15/12/2026).
+    const meta = signupMetaData();
     await api("/api/signup", {method:"POST", body:JSON.stringify({
+      meta_signup_consent: meta.consent,
+      meta_event_id: meta.consent ? meta.eventId : null,
+      meta_fbc: meta.consent ? meta.fbc : null,
+      meta_fbp: meta.consent ? meta.fbp : null,
       company_name: val("signupCompany"),
       username: val("signupUser"),
       email: val("signupEmail"),
@@ -1655,8 +1671,10 @@ async function signup(){
       // Le funzioni (finestre orarie, firma, foto, ZTL, sponda) non si scelgono più qui:
       // valgono le impostazioni predefinite, modificabili poi dalle Impostazioni.
     })});
-    // Registrazione completata per le campagne Meta: solo con il consenso dato sul sito (al massimo 1 secondo).
-    await window.GFMarketing?.track?.("CompleteRegistration", {content_name: plan});
+    // Registrazione completata per le campagne Meta: con i cookie accettati o con la casella spuntata
+    // (al massimo 1 secondo). Lo stesso event_id del server: Meta conta l'iscrizione una volta sola.
+    window.GFMarketing?.rememberSignup?.(meta.eventId, meta.consent);
+    await window.GFMarketing?.track?.("CompleteRegistration", {content_name: plan}, {eventID: meta.eventId, allow: meta.consent});
     // Nuovo account: si riparte da una pagina pulita, senza dati rimasti in memoria da un accesso precedente.
     // ?registrazione=ok: indirizzo usato dalla conversione personalizzata di Meta (vedi marketing-consent.js).
     window.location.href = "/dashboard?registrazione=ok";

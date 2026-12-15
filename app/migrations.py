@@ -350,6 +350,12 @@ def run_migrations(engine):
                     backfill_email_history(session)
                 with engine.begin() as conn:
                     conn.execute(text('INSERT INTO schema_migrations (version, applied_at) VALUES (:v, :now)'), {'v': '20261214_02', 'now': utc_now()})
+            if '20261215_01' not in applied:
+                # Consenso facoltativo dell'iscrizione a comunicare a Meta l'avvenuta iscrizione.
+                with engine.begin() as conn:
+                    if 'users' in set(inspect(conn).get_table_names()) and 'meta_signup_consent_at' not in {c['name'] for c in inspect(conn).get_columns('users')}:
+                        conn.execute(text('ALTER TABLE users ADD COLUMN meta_signup_consent_at TIMESTAMP'))
+                    conn.execute(text('INSERT INTO schema_migrations (version, applied_at) VALUES (:v, :now)'), {'v': '20261215_01', 'now': utc_now()})
         finally:
             if postgres:
                 lock.execute(text('SELECT pg_advisory_unlock(:key)'), {'key': LOCK_ID})

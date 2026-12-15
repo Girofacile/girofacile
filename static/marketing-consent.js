@@ -12,6 +12,10 @@
  * Dal 05/12/2026 la finestra compare anche all'apertura della registrazione, se non c'è ancora una scelta:
  * chi clicca «Prova gratis» senza scorrere la landing sceglie prima di iscriversi, così l'iscrizione
  * può essere contata da Google Ads e da Meta.
+ * Dal 15/12/2026 il modulo di iscrizione ha una casella facoltativa «Acconsento a comunicare a Meta la mia
+ * iscrizione»: chi la spunta, anche se ha rifiutato i cookie, manda a Meta solo l'iscrizione (evento
+ * CompleteRegistration e visita a /dashboard?registrazione=ok), non Google Ads né le altre visite. Gli eventi
+ * del browser hanno lo stesso event_id di quelli inviati dal server: Meta li conta una volta sola.
  */
 (function(){
   'use strict';
@@ -64,6 +68,12 @@
   }
 
   const SIGNUP_PARAM = 'registrazione';
+  // Codice dell'evento dell'iscrizione, dal modulo alla pagina dopo l'iscrizione (solo questa scheda).
+  const SIGNUP_EVENT_KEY = 'gf_meta_signup_event';
+  const SIGNUP_ALLOW_KEY = 'gf_meta_signup_consent';
+  function signupEvent(){ try { return sessionStorage.getItem(SIGNUP_EVENT_KEY); } catch(_e) { return null; } }
+  function signupAllowed(){ try { return sessionStorage.getItem(SIGNUP_ALLOW_KEY) === '1'; } catch(_e) { return false; } }
+  function forgetSignup(){ try { sessionStorage.removeItem(SIGNUP_EVENT_KEY); sessionStorage.removeItem(SIGNUP_ALLOW_KEY); } catch(_e) {} }
 
   function closeBanner(){
     const box = document.getElementById('gfConsentBanner');
@@ -117,26 +127,43 @@
       url.searchParams.delete(SIGNUP_PARAM);
       history.replaceState(history.state, '', url.pathname + url.search + url.hash);
     };
+    const eventId = signupEvent();
+    const options = eventId ? {eventID: eventId} : undefined;
     if(read() === 'accepted'){
       const google = loadGoogle();
       if(GOOGLE_SIGNUP_LABEL) window.gtag('event', 'conversion', {send_to: GOOGLE_ADS_ID + '/' + GOOGLE_SIGNUP_LABEL, value: 1.0, currency: 'EUR'});
       Promise.all([loadPixel(), google]).then(() => setTimeout(clean, 1500));
-      window.fbq('track', 'PageView');
+      window.fbq('track', 'PageView', {}, options);
+    } else if(signupAllowed()){
+      // Cookie rifiutati ma casella dell'iscrizione spuntata: solo questa visita va a Meta, niente Google Ads.
+      loadPixel().then(() => setTimeout(clean, 1500));
+      window.fbq('track', 'PageView', {}, options);
     } else clean();
+    forgetSignup();
     return true;
   }
 
   window.GFMarketing = {
     // Evento esplicito (es. CompleteRegistration): parte solo con il consenso; al massimo 1 secondo di attesa.
-    track(event, params){
-      if(read() !== 'accepted') return Promise.resolve(false);
-      const ready = loadPixel().then(() => { window.fbq('track', event, params || {}); return true; });
+    // Con options.allow (casella dell'iscrizione spuntata) parte anche senza i cookie accettati;
+    // options.eventID è il codice condiviso con l'evento del server.
+    track(event, params, options){
+      if(read() !== 'accepted' && !options?.allow) return Promise.resolve(false);
+      const extra = options?.eventID ? {eventID: options.eventID} : undefined;
+      const ready = loadPixel().then(() => { window.fbq('track', event, params || {}, extra); return true; });
       return Promise.race([ready, new Promise(resolve => setTimeout(() => resolve(false), 1000))]);
     },
     // «Preferenze cookie» nel piè di pagina: si può cambiare idea in qualsiasi momento.
     openPreferences(){ showBanner(); },
     // Apertura della registrazione (toggleSignup): senza una scelta salvata compare la finestra dei cookie.
     askBeforeSignup(){ if(!read()) showBanner(); },
+    // Iscrizione appena inviata: codice dell'evento e consenso della casella per la pagina successiva.
+    rememberSignup(eventId, allow){
+      try {
+        if(eventId) sessionStorage.setItem(SIGNUP_EVENT_KEY, eventId);
+        if(allow) sessionStorage.setItem(SIGNUP_ALLOW_KEY, '1'); else sessionStorage.removeItem(SIGNUP_ALLOW_KEY);
+      } catch(_e) {}
+    },
     consent: read
   };
 

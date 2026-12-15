@@ -66,7 +66,7 @@ def signup_address_details(request: Request, place_id: str = "", session: str = 
 
 
 @router.post("/api/signup")
-def signup(data: SignupIn, response: Response, db: Session = Depends(get_db), background: BackgroundTasks = None):
+def signup(data: SignupIn, response: Response, db: Session = Depends(get_db), background: BackgroundTasks = None, request: Request = None):
     # Email dopo la risposta (un server email lento non rallenta la registrazione); senza coda, subito.
     later = background.add_task if background is not None else (lambda fn, *a, **k: fn(*a, **k))
     require_registration(db)
@@ -137,6 +137,8 @@ def signup(data: SignupIn, response: Response, db: Session = Depends(get_db), ba
         plan=selected_plan,
         plan_status="trial",
         trial_ends_at=trial_ends,
+        # Casella facoltativa del modulo: data del consenso a comunicare a Meta l'avvenuta iscrizione.
+        meta_signup_consent_at=utc_now() if data.meta_signup_consent else None,
     )
     db.add(user)
     db.commit()
@@ -154,6 +156,21 @@ def signup(data: SignupIn, response: Response, db: Session = Depends(get_db), ba
             username=username,
             company_name=data.company_name or username,
             trial_days=configured_trial_days,
+        )
+
+    # Iscrizione comunicata a Meta dal server, solo con la casella spuntata (dopo la risposta).
+    if data.meta_signup_consent and email:
+        from ..core.http_security import _client_ip
+        from ..services.meta_conversions import send_signup
+        later(send_signup,
+            email=email,
+            user_id=user.id,
+            event_id=data.meta_event_id,
+            ip=_client_ip(request) if request is not None else None,
+            user_agent=request.headers.get("user-agent") if request is not None else None,
+            fbc=data.meta_fbc,
+            fbp=data.meta_fbp,
+            base_url=_links_base_url() or "https://girofacile.it",
         )
 
     # Notifica al Super Admin: rispetta il toggle "Nuove aziende".

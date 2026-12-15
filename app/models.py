@@ -99,6 +99,9 @@ class User(Base):
     billing_suspended: Mapped[bool] = mapped_column(Boolean, default=False)
     billing_grace_until: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     billing_cancel_at_period_end: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Casella facoltativa dell'iscrizione (15/12/2026): quando è stato dato il consenso a comunicare a Meta
+    # l'avvenuta iscrizione, per misurare le pubblicità. Vuoto = consenso non dato.
+    meta_signup_consent_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     billing_pending_plan: Mapped[str | None] = mapped_column(String(30), nullable=True)
     billing_change_key: Mapped[str | None] = mapped_column(String(40), nullable=True)
     billing_checkout_id: Mapped[str | None] = mapped_column(String(200), nullable=True)
